@@ -1,0 +1,32 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    html { -webkit-tap-highlight-color: transparent; }
+    body { @apply bg-tanah-50 text-tanah-900 antialiased; }
+    [x-cloak] { display: none !important; }
+}
+
+@layer components {
+    .kartu { @apply rounded-2xl border border-tanah-200 bg-white shadow-sm; }
+    .label { @apply mb-1.5 block text-sm font-semibold text-tanah-900; }
+    .input {
+        @apply block w-full rounded-xl border border-tanah-300 bg-white px-4 py-3 text-base text-tanah-900
+               placeholder:text-tanah-300 focus:border-gas-500 focus:outline-none focus:ring-4 focus:ring-gas-100;
+    }
+    .input-salah { @apply border-red-400 focus:border-red-500 focus:ring-red-100; }
+    .bantuan { @apply mt-1.5 text-sm text-tanah-700; }
+    .galat { @apply mt-1.5 text-sm font-medium text-red-700; }
+    .tombol {
+        @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-base font-semibold
+               transition focus:outline-none focus-visible:ring-4 disabled:cursor-not-allowed disabled:opacity-50;
+    }
+    .tombol-utama { @apply tombol bg-gas-600 text-white shadow-sm hover:bg-gas-700 focus-visible:ring-gas-200; }
+    .tombol-sekunder { @apply tombol border border-tanah-300 bg-white text-tanah-900 hover:bg-tanah-100 focus-visible:ring-tanah-200; }
+    .tombol-bahaya { @apply tombol bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-200; }
+    .tombol-kecil { @apply min-h-[36px] rounded-lg px-3 py-1.5 text-sm; }
+    .lencana { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold; }
+    .tabel th { @apply whitespace-nowrap bg-tanah-100 px-3 sm:px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-tanah-700; }
+    .tabel td { @apply border-t border-tanah-100 px-3 sm:px-4 py-3 align-top text-sm; }
+}
