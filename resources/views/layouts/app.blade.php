@@ -17,7 +17,7 @@
     $menu = [
         ['rute' => 'beranda', 'pola' => 'beranda', 'label' => 'Beranda', 'ikon' => 'beranda'],
         ['rute' => 'riwayat.index', 'pola' => 'riwayat.*', 'label' => 'Riwayat', 'ikon' => 'riwayat'],
-        ['rute' => 'transaksi.create', 'pola' => 'transaksi.*', 'label' => 'Catat', 'ikon' => 'tambah', 'utama' => true],
+        ['rute' => 'transaksi.create', 'pola' => 'transaksi.*', 'label' => 'Catat Penjualan', 'labelPendek' => 'Transaksi', 'ikon' => 'tambah', 'utama' => true],
         ['rute' => 'jatah.index', 'pola' => 'jatah.*', 'label' => 'Jatah', 'ikon' => 'jatah'],
         ['rute' => 'stok.index', 'pola' => ['stok.*', 'jadwal.*'], 'label' => 'Stok & Jadwal', 'labelPendek' => 'Stok', 'ikon' => 'stok'],
     ];
@@ -33,7 +33,7 @@
             @foreach ($menu as $m)
                 @php $aktif = request()->routeIs($m['pola']); @endphp
                 <a href="{{ route($m['rute']) }}" @class(['flex items-center gap-3 rounded-xl px-4 py-3 text-[15px] font-semibold transition', 'bg-gas-600 text-white shadow-sm' => $aktif && ($m['utama'] ?? false), 'bg-gas-50 text-gas-800' => $aktif && ! ($m['utama'] ?? false), 'text-tanah-700 hover:bg-tanah-100' => ! $aktif]) @if($aktif) aria-current="page" @endif>
-                    <x-ikon :nama="$m['ikon']" /> {{ $m['label'] === 'Catat' ? 'Catat Transaksi' : $m['label'] }}
+                    <x-ikon :nama="$m['ikon']" /> {{ $m['label'] }}
                 </a>
             @endforeach
         </nav>
@@ -88,14 +88,14 @@
                 @php $aktif = request()->routeIs($m['pola']); @endphp
                 <li>
                     @if ($m['utama'] ?? false)
-                        <a href="{{ route($m['rute']) }}" class="-mt-5 flex flex-col items-center gap-1 pb-2" @if($aktif) aria-current="page" @endif>
-                            <span class="grid h-14 w-14 place-items-center rounded-full border border-gas-200 bg-gas-50 shadow-lg ring-4 ring-white"><x-ikon nama="tambah" class="h-7 w-7" /></span>
-                            <span class="text-[11px] font-bold {{ $aktif ? 'text-gas-700' : 'text-tanah-700' }}">{{ $m['label'] }}</span>
+                        <a href="{{ route($m['rute']) }}" class="-mt-4 flex flex-col items-center gap-1 pb-2" @if($aktif) aria-current="page" @endif>
+                            <span class="grid h-14 w-14 place-items-center rounded-full bg-gas-600 text-white"><x-ikon nama="tambah" class="h-7 w-7" /></span>
+                            <span class="text-xs font-bold {{ $aktif ? 'text-gas-700' : 'text-tanah-700' }}">{{ $m['labelPendek'] ?? $m['label'] }}</span>
                         </a>
                     @else
                         <a href="{{ route($m['rute']) }}" class="flex flex-col items-center gap-1 py-2.5 {{ $aktif ? 'text-gas-700' : 'text-tanah-700' }}" @if($aktif) aria-current="page" @endif>
-                            <x-ikon :nama="$m['ikon']" class="h-6 w-6" />
-                            <span class="text-[11px] font-bold">{{ $m['labelPendek'] ?? $m['label'] }}</span>
+                            <x-ikon :nama="$m['ikon']" class="h-7 w-7" />
+                            <span class="text-xs font-bold">{{ $m['labelPendek'] ?? $m['label'] }}</span>
                         </a>
                     @endif
                 </li>

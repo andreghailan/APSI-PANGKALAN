@@ -25,7 +25,7 @@ class PenjualanTest extends TestCase
         $this->masukSebagaiPemilik();
         $this->buatJatah();
 
-        $this->get('/transaksi/baru')->assertOk()->assertSee('Catat Transaksi')->assertSee('Bu Rohana')->assertSee('Periksa &amp; Simpan', false);
+        $this->get('/transaksi/baru')->assertOk()->assertSee('Catat Transaksi')->assertSee('Bu Rohana')->assertSee('Periksa dan Simpan');
     }
 
     public function test_transaksi_tersimpan_dan_stok_berkurang_otomatis(): void
@@ -181,7 +181,7 @@ class PenjualanTest extends TestCase
 
         $this->assertSame(8, $rekap->harian(today()->subDays(2), today())->first()['tabung']);
         $this->assertSame(8, $rekap->mingguan(today()->subDays(13), today())->sum('tabung'));
-        $this->get('/riwayat')->assertOk()->assertSee('Rekap penjualan')->assertSee('Per minggu');
+        $this->get('/riwayat')->assertOk()->assertSee('Rekap hari ini')->assertSee('Per minggu');
     }
 
     public function test_rincian_transaksi_menampilkan_pengaruh_ke_stok(): void

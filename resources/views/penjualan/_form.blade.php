@@ -20,121 +20,127 @@
     @csrf
     @if ($edit) @method('PUT') @endif
 
-    <div class="grid grid-cols-1 gap-6 lg:grid-cols-5">
-        <div class="space-y-5 lg:col-span-3">
-            {{-- Jatah (opsional) --}}
-            <div class="kartu p-5">
-                <label for="jatah_id" class="label">Pengambilan jatah pelanggan? <span class="font-normal text-tanah-700">(opsional)</span></label>
-                <select id="jatah_id" name="jatah_id" x-model="jatahId" @change="pilihJatah()" class="input @error('jatah_id') input-salah @enderror">
-                    <option value="">Bukan jatah — penjualan biasa</option>
-                    @foreach ($jatah as $j)
-                        <option value="{{ $j['id'] }}">{{ $j['pemesan'] }}@if ($j['beda']) (diambil {{ $j['pengambil'] }})@endif — sisa {{ $j['sisa'] }} tabung · {{ $j['kode'] }}</option>
-                    @endforeach
-                </select>
-                @error('jatah_id') <p class="galat" role="alert">{{ $message }}</p> @enderror
-
-                <template x-if="j">
-                    <div class="mt-4 rounded-xl border-2 border-gas-300 bg-gas-50 p-4">
-                        <p class="text-xs font-semibold uppercase tracking-wide text-gas-800">Yang berhak mengambil</p>
-                        <p class="mt-0.5 text-2xl font-extrabold text-gas-900" x-text="j.pengambil"></p>
-                        <p class="mt-1 text-sm text-gas-900" x-show="j.telepon_pengambil" x-text="'Telepon: ' + j.telepon_pengambil"></p>
-                        <dl class="mt-3 grid grid-cols-2 gap-2 text-center text-sm">
-                            <div class="col-span-2 rounded-lg bg-white p-2"><dt class="text-xs text-tanah-700">Pemesan</dt><dd class="font-bold" x-text="j.pemesan"></dd></div>
-                            <div class="rounded-lg bg-white p-2"><dt class="text-xs text-tanah-700">Jatah</dt><dd class="font-bold" x-text="j.jumlah + ' tbg'"></dd></div>
-                            <div class="rounded-lg bg-white p-2"><dt class="text-xs text-tanah-700">Sisa</dt><dd class="font-bold text-amber-700" x-text="j.sisa + ' tbg'"></dd></div>
-                        </dl>
-                        <p class="mt-2 text-sm text-gas-900" x-show="j.catatan" x-text="'Catatan: ' + j.catatan"></p>
-                        <p class="mt-2 inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800" x-show="j.beda">
-                            <x-ikon nama="awas" class="h-4 w-4" /> Pemesan dan pengambil berbeda orang
-                        </p>
-                        @unless ($edit)
-                            <label class="mt-4 flex items-start gap-3 rounded-xl bg-white p-3 text-[15px] font-semibold">
-                                <input type="checkbox" name="konfirmasi_pengambil" value="1" x-model="konfirmasi" class="mt-0.5 h-6 w-6 shrink-0 rounded border-tanah-300 text-gas-600 focus:ring-gas-200">
-                                <span>Orang yang datang sudah saya cocokkan dengan pengambil yang berhak.</span>
-                            </label>
-                            @error('konfirmasi_pengambil') <p class="galat" role="alert">{{ $message }}</p> @enderror
-                        @endunless
-                    </div>
-                </template>
+    <div class="space-y-5">
+        <section class="kartu space-y-5 p-5" aria-label="Data utama transaksi">
+            <div>
+                <label for="nama_pembeli" class="label">Nama pembeli</label>
+                <input id="nama_pembeli" name="nama_pembeli" type="text" x-model="nama" @input="namaManual = true" maxlength="100" required autocomplete="off"
+                       class="input @error('nama_pembeli') input-salah @enderror" placeholder="mis. Bu Siti Aminah">
+                <p class="bantuan" x-show="j && !namaManual">Terisi otomatis dari pengambil yang berhak. Ubah bila orang yang datang berbeda.</p>
+                @error('nama_pembeli') <p class="galat" role="alert">{{ $message }}</p> @enderror
             </div>
 
-            <div class="kartu space-y-5 p-5">
+            <div>
+                <label for="jumlah_tabung" class="label">Jumlah tabung</label>
+                <div class="flex items-stretch gap-2">
+                    <button type="button" @click="jumlah = Math.max(1, (parseInt(jumlah) || 1) - 1)" class="tombol-sekunder w-12 px-0 text-xl" aria-label="Kurangi">−</button>
+                    <input id="jumlah_tabung" name="jumlah_tabung" type="number" inputmode="numeric" min="1" max="500" x-model.number="jumlah" required
+                           class="input text-center text-xl font-bold tabular-nums @error('jumlah_tabung') input-salah @enderror" :class="{ 'input-salah': lebihStok || lebihJatah }">
+                    <button type="button" @click="jumlah = (parseInt(jumlah) || 0) + 1" class="tombol-sekunder w-12 px-0 text-xl" aria-label="Tambah">+</button>
+                </div>
+                @error('jumlah_tabung') <p class="galat" role="alert">{{ $message }}</p> @enderror
+                <p class="galat" x-show="lebihStok" x-cloak x-text="'Stok tidak cukup: tersedia ' + stok + ' tabung.'"></p>
+                <p class="galat" x-show="!lebihStok && lebihJatah" x-cloak x-text="'Melebihi sisa jatah ' + (j ? j.pemesan : '') + ' (' + (j ? j.sisa : 0) + ' tabung).'"></p>
+                <p class="bantuan" x-show="!lebihStok && !lebihJatah">Stok tersedia {{ $stok }} tabung{{ $edit ? ' (termasuk tabung transaksi ini)' : '' }}.</p>
+            </div>
+        </section>
+
+        <section class="kartu p-5" x-data="{ pilihanBuka: {{ $errors->any() || $awal['jatahId'] ? 'true' : 'false' }} }">
+            <button type="button" class="flex min-h-12 w-full items-center justify-between gap-3 text-left font-bold"
+                    @click="pilihanBuka = !pilihanBuka" :aria-expanded="pilihanBuka">
+                <span>Pilihan lainnya</span>
+                <span aria-hidden="true" x-text="pilihanBuka ? '−' : '+'"></span>
+            </button>
+
+            <div x-show="pilihanBuka" x-cloak class="mt-4 space-y-5">
                 <div>
-                    <label for="nama_pembeli" class="label">Nama pembeli</label>
-                    <input id="nama_pembeli" name="nama_pembeli" type="text" x-model="nama" @input="namaManual = true" maxlength="100" required autocomplete="off"
-                           class="input @error('nama_pembeli') input-salah @enderror" placeholder="mis. Bu Siti Aminah">
-                    <p class="bantuan" x-show="j && !namaManual">Terisi otomatis dari pengambil yang berhak. Ubah bila orang yang datang berbeda.</p>
-                    @error('nama_pembeli') <p class="galat" role="alert">{{ $message }}</p> @enderror
-                </div>
+                    <label for="jatah_id" class="label">Pengambilan jatah pelanggan? <span class="font-normal text-tanah-700">(opsional)</span></label>
+                    <select id="jatah_id" name="jatah_id" x-model="jatahId" @change="pilihJatah()" class="input @error('jatah_id') input-salah @enderror">
+                        <option value="">Bukan jatah — penjualan biasa</option>
+                        @foreach ($jatah as $j)
+                            <option value="{{ $j['id'] }}">{{ $j['pemesan'] }}@if ($j['beda']) (diambil {{ $j['pengambil'] }})@endif — sisa {{ $j['sisa'] }} tabung · {{ $j['kode'] }}</option>
+                        @endforeach
+                    </select>
+                    @error('jatah_id') <p class="galat" role="alert">{{ $message }}</p> @enderror
 
-                <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                    <div>
-                        <label for="jumlah_tabung" class="label">Jumlah tabung</label>
-                        <div class="flex items-stretch gap-2">
-                            <button type="button" @click="jumlah = Math.max(1, (parseInt(jumlah) || 1) - 1)" class="tombol-sekunder w-12 px-0 text-xl" aria-label="Kurangi">−</button>
-                            <input id="jumlah_tabung" name="jumlah_tabung" type="number" inputmode="numeric" min="1" max="500" x-model.number="jumlah" required
-                                   class="input text-center text-xl font-bold tabular-nums @error('jumlah_tabung') input-salah @enderror" :class="{ 'input-salah': lebihStok || lebihJatah }">
-                            <button type="button" @click="jumlah = (parseInt(jumlah) || 0) + 1" class="tombol-sekunder w-12 px-0 text-xl" aria-label="Tambah">+</button>
+                    <template x-if="j">
+                        <div class="mt-3 rounded-xl bg-gas-50 p-4">
+                            <p class="text-sm text-gas-900">Pengambil yang berhak</p>
+                            <p class="text-lg font-extrabold text-gas-900" x-text="j.pengambil"></p>
+                            <p class="font-semibold text-gas-900" x-text="'Sisa jatah ' + j.sisa + ' tabung'"></p>
+                            <details class="mt-3 text-sm">
+                                <summary class="cursor-pointer font-semibold text-gas-800">Info jatah lengkap</summary>
+                                <dl class="mt-2 space-y-1 text-tanah-700">
+                                    <div><dt class="inline">Pemesan: </dt><dd class="inline font-medium" x-text="j.pemesan"></dd></div>
+                                    <div><dt class="inline">Jumlah jatah: </dt><dd class="inline font-medium" x-text="j.jumlah + ' tabung'"></dd></div>
+                                    <div x-show="j.telepon_pengambil"><dt class="inline">Telepon pengambil: </dt><dd class="inline font-medium" x-text="j.telepon_pengambil"></dd></div>
+                                    <div x-show="j.catatan"><dt class="inline">Catatan: </dt><dd class="inline font-medium" x-text="j.catatan"></dd></div>
+                                </dl>
+                                <p class="mt-2 font-semibold text-amber-800" x-show="j.beda">Pemesan dan pengambil berbeda orang.</p>
+                            </details>
+                            @unless ($edit)
+                                <label class="mt-3 flex items-start gap-3 text-[15px] font-semibold">
+                                    <input type="checkbox" name="konfirmasi_pengambil" value="1" x-model="konfirmasi" class="mt-0.5 h-6 w-6 shrink-0 rounded border-tanah-300 text-gas-600 focus:ring-gas-200">
+                                    <span>Orang yang datang sudah saya cocokkan dengan pengambil yang berhak.</span>
+                                </label>
+                                @error('konfirmasi_pengambil') <p class="galat" role="alert">{{ $message }}</p> @enderror
+                            @endunless
                         </div>
-                        @error('jumlah_tabung') <p class="galat" role="alert">{{ $message }}</p> @enderror
-                        <p class="galat" x-show="lebihStok" x-cloak x-text="'Stok tidak cukup: tersedia ' + stok + ' tabung.'"></p>
-                        <p class="galat" x-show="!lebihStok && lebihJatah" x-cloak x-text="'Melebihi sisa jatah ' + (j ? j.pemesan : '') + ' (' + j.sisa + ' tabung).'"></p>
-                        <p class="bantuan" x-show="!lebihStok && !lebihJatah">Stok tersedia {{ $stok }} tabung{{ $edit ? ' (termasuk tabung transaksi ini)' : '' }}.</p>
-                    </div>
-                    <div>
-                        <label for="harga_satuan" class="label">Harga per tabung (Rp)</label>
-                        <input id="harga_satuan" name="harga_satuan" type="text" inputmode="numeric" x-model="hargaTampil" @input="formatHarga()" required
-                               class="input tabular-nums @error('harga_satuan') input-salah @enderror">
-                        @error('harga_satuan') <p class="galat" role="alert">{{ $message }}</p> @enderror
-                        <p class="bantuan">Total: <strong class="text-tanah-900" x-text="rupiah(total)"></strong></p>
-                    </div>
+                    </template>
                 </div>
 
-                <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                    <div>
-                        <label for="tanggal" class="label">Tanggal</label>
-                        <input id="tanggal" name="tanggal" type="date" x-model="tanggal" max="{{ today()->toDateString() }}" required class="input @error('tanggal') input-salah @enderror">
-                        @error('tanggal') <p class="galat" role="alert">{{ $message }}</p> @enderror
-                    </div>
-                    <div>
-                        <label for="keterangan" class="label">Keterangan <span class="font-normal text-tanah-700">(opsional)</span></label>
-                        <input id="keterangan" name="keterangan" type="text" x-model="ket" maxlength="255" class="input" placeholder="mis. diantar ke rumah">
-                        @error('keterangan') <p class="galat" role="alert">{{ $message }}</p> @enderror
-                    </div>
+                <div>
+                    <label for="harga_satuan" class="label">Harga per tabung (Rp)</label>
+                    <input id="harga_satuan" name="harga_satuan" type="text" inputmode="numeric" x-model="hargaTampil" @input="formatHarga()" required
+                           class="input tabular-nums @error('harga_satuan') input-salah @enderror">
+                    @error('harga_satuan') <p class="galat" role="alert">{{ $message }}</p> @enderror
+                    <p class="bantuan">Total: <strong class="text-tanah-900" x-text="rupiah(total)"></strong></p>
                 </div>
-            </div>
 
-            <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-                @if ($edit)<a href="{{ route('riwayat.show', $penjualan) }}" class="tombol-sekunder">Batal</a>@endif
-                <button type="submit" class="tombol-utama sm:min-w-[220px]" :disabled="!bisaSimpan">{{ $edit ? 'Periksa & Simpan Koreksi' : 'Periksa & Simpan' }}</button>
-            </div>
-            <p class="text-sm font-medium text-amber-800" x-show="j && !konfirmasi && {{ $edit ? 'false' : 'true' }}" x-cloak>Centang konfirmasi pengambil dulu agar tombol simpan aktif.</p>
-        </div>
+                <div>
+                    <label for="tanggal" class="label">Tanggal</label>
+                    <input id="tanggal" name="tanggal" type="date" x-model="tanggal" max="{{ today()->toDateString() }}" required class="input @error('tanggal') input-salah @enderror">
+                    @error('tanggal') <p class="galat" role="alert">{{ $message }}</p> @enderror
+                </div>
 
-        {{-- Transaksi terakhir hari ini: bantu pemilik saat ramai --}}
-        <aside class="lg:col-span-2">
-            <div class="kartu p-5">
-                <h2 class="font-bold">{{ $edit ? 'Yang akan berubah' : 'Transaksi hari ini' }}</h2>
+                <div>
+                    <label for="keterangan" class="label">Keterangan <span class="font-normal text-tanah-700">(opsional)</span></label>
+                    <input id="keterangan" name="keterangan" type="text" x-model="ket" maxlength="255" class="input" placeholder="mis. diantar ke rumah">
+                    @error('keterangan') <p class="galat" role="alert">{{ $message }}</p> @enderror
+                </div>
+
                 @if ($edit)
-                    <ul class="mt-3 space-y-2 text-sm text-tanah-700">
-                        <li>Stok tabung menyesuaikan selisih jumlah.</li>
-                        <li>Sisa jatah dan statusnya dihitung ulang otomatis.</li>
-                        <li>Perubahan tercatat di buku mutasi stok.</li>
-                    </ul>
+                    <details class="text-sm text-tanah-700">
+                        <summary class="cursor-pointer font-semibold text-tanah-900">Yang berubah setelah koreksi</summary>
+                        <ul class="mt-2 list-inside list-disc space-y-1">
+                            <li>Stok tabung menyesuaikan selisih jumlah.</li>
+                            <li>Sisa jatah dan statusnya dihitung ulang otomatis.</li>
+                            <li>Perubahan tercatat di buku mutasi stok.</li>
+                        </ul>
+                    </details>
                 @else
-                    <ul class="mt-3 divide-y divide-tanah-100">
-                        @forelse ($terakhirHariIni as $t)
-                            <li class="flex items-center justify-between gap-3 py-2.5 text-sm">
-                                <span class="min-w-0 truncate {{ $t->dibatalkan ? 'line-through text-tanah-700' : 'font-medium' }}">{{ $t->nama_pembeli }}</span>
-                                <span class="shrink-0 font-bold tabular-nums">{{ $t->jumlah_tabung }} tbg</span>
-                            </li>
-                        @empty
-                            <li class="py-3 text-sm text-tanah-700">Belum ada transaksi hari ini.</li>
-                        @endforelse
-                    </ul>
+                    <details class="text-sm">
+                        <summary class="cursor-pointer font-semibold">Transaksi hari ini ({{ $terakhirHariIni->count() }})</summary>
+                        <ul class="mt-2 divide-y divide-tanah-100">
+                            @forelse ($terakhirHariIni as $t)
+                                <li class="flex items-center justify-between gap-3 py-2">
+                                    <span class="min-w-0 truncate {{ $t->dibatalkan ? 'line-through text-tanah-700' : 'font-medium' }}">{{ $t->nama_pembeli }}</span>
+                                    <span class="shrink-0 font-bold tabular-nums">{{ $t->jumlah_tabung }} tabung</span>
+                                </li>
+                            @empty
+                                <li class="py-2 text-tanah-700">Belum ada transaksi hari ini.</li>
+                            @endforelse
+                        </ul>
+                    </details>
                 @endif
             </div>
-        </aside>
+        </section>
+
+        <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+            @if ($edit)<a href="{{ route('riwayat.show', $penjualan) }}" class="tombol-sekunder">Batal</a>@endif
+            <button type="submit" class="tombol-utama min-h-12 text-base sm:min-w-[220px]" :disabled="!bisaSimpan">Periksa dan Simpan</button>
+        </div>
+        <p class="text-sm font-medium text-amber-800" x-show="j && !konfirmasi && {{ $edit ? 'false' : 'true' }}" x-cloak>Centang konfirmasi pengambil dulu agar tombol simpan aktif.</p>
     </div>
 
     {{-- Konfirmasi simpan --}}

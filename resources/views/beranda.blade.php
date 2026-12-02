@@ -4,119 +4,107 @@
     @php
         $warnaStok = ['aman' => 'bg-gas-600 text-white', 'menipis' => 'bg-amber-500 text-white', 'habis' => 'bg-red-600 text-white'][$statusStok];
         $labelStok = ['aman' => 'Stok aman', 'menipis' => 'Stok menipis', 'habis' => 'Stok habis'][$statusStok];
+        $perluPerhatian = $kekuranganStok > 0 || $statusStok !== 'aman' || $jatahBerjalan->isNotEmpty();
     @endphp
 
-    <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
-        <div>
-            <p class="text-sm font-medium text-tanah-700">{{ tgl(today(), 'l, d F Y') }}</p>
-            <h1 class="text-2xl font-extrabold">Halo, {{ auth()->user()->name }}</h1>
+    <header class="mb-5">
+        <p class="text-sm font-medium text-tanah-700">{{ tgl(today(), 'l, d F Y') }}</p>
+        <h1 class="text-2xl font-extrabold">Halo, {{ auth()->user()->name }}</h1>
+    </header>
+
+    <a href="{{ route('stok.index') }}" class="block rounded-2xl p-6 shadow-sm transition hover:shadow-md {{ $warnaStok }}">
+        <div class="flex items-center justify-between gap-3">
+            <p class="text-base font-semibold">Stok tabung isi</p>
+            <span class="rounded-full bg-white/25 px-3 py-1 text-sm font-bold">{{ $labelStok }}</span>
         </div>
-        <a href="{{ route('transaksi.create') }}" class="tombol-utama hidden sm:inline-flex"><x-ikon nama="tambah" /> Catat Transaksi</a>
-    </div>
+        <p class="mt-3 text-7xl font-extrabold leading-none tabular-nums">{{ $stok }}</p>
+        <p class="mt-2 text-base">tabung</p>
+    </a>
 
-    {{-- Pengecekan cepat saat ramai --}}
-    <section class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3" aria-label="Ringkasan hari ini">
-        <a href="{{ route('stok.index') }}" class="col-span-2 rounded-2xl p-5 shadow-sm transition hover:shadow-md lg:col-span-1 {{ $warnaStok }}">
-            <div class="flex items-center justify-between">
-                <p class="text-sm font-semibold opacity-90">Stok tabung isi</p>
-                <span class="rounded-full bg-white/25 px-2.5 py-0.5 text-xs font-bold">{{ $labelStok }}</span>
+    <nav class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2" aria-label="Aksi utama">
+        <a href="{{ route('transaksi.create') }}" class="tombol-utama flex min-h-12 items-center justify-center text-base">Catat Penjualan</a>
+        <a href="{{ route('jatah.index') }}" class="tombol-sekunder flex min-h-12 items-center justify-center text-base">Kelola Jatah</a>
+    </nav>
+
+    <a href="{{ route('riwayat.index', ['dari' => today()->toDateString(), 'sampai' => today()->toDateString()]) }}"
+       class="mt-5 flex min-h-16 items-center justify-between gap-3 border-b border-tanah-200 py-3 hover:text-gas-800">
+        <span class="font-semibold">Penjualan hari ini</span>
+        <span class="text-right text-sm font-medium text-tanah-700">
+            {{ $hariIni['tabung'] }} tabung · {{ $hariIni['transaksi'] }} transaksi · {{ rupiah($hariIni['omzet']) }}
+        </span>
+    </a>
+
+    @if ($perluPerhatian)
+        <section class="mt-6" aria-labelledby="h-perhatian">
+            <div class="mb-2 flex items-center justify-between gap-3">
+                <h2 id="h-perhatian" class="text-lg font-bold">Perlu perhatian</h2>
+                <a href="{{ route('jatah.index') }}" class="shrink-0 text-sm font-semibold text-gas-700 hover:underline">Lihat semua</a>
             </div>
-            <p class="mt-2 text-6xl font-extrabold leading-none tabular-nums">{{ $stok }}</p>
-            <p class="mt-2 text-sm opacity-90">tabung · diperbarui {{ $stokDiperbarui ? $stokDiperbarui->locale('id')->diffForHumans() : 'belum ada data' }}</p>
-        </a>
 
-        <a href="{{ route('riwayat.index', ['dari' => today()->toDateString(), 'sampai' => today()->toDateString()]) }}" class="kartu min-w-0 p-4 transition hover:shadow-md sm:p-5">
-            <p class="text-sm font-semibold text-tanah-700">Penjualan hari ini</p>
-            <p class="mt-2 text-4xl sm:text-5xl font-extrabold leading-none tabular-nums">{{ $hariIni['tabung'] }} <span class="text-sm font-bold text-tanah-700 sm:text-lg">tabung</span></p>
-            <p class="mt-2 text-sm text-tanah-700">{{ $hariIni['transaksi'] }} transaksi · {{ rupiah($hariIni['omzet']) }}</p>
-        </a>
+            @if ($kekuranganStok > 0)
+                <p class="mb-2 text-sm font-medium text-amber-900" role="alert">Jatah tersisa {{ $sisaJatah }} tabung, tetapi stok hanya {{ $stok }} tabung. Kurang {{ $kekuranganStok }} tabung.</p>
+            @elseif ($statusStok !== 'aman')
+                <p class="mb-2 text-sm font-medium {{ $statusStok === 'habis' ? 'text-red-800' : 'text-amber-900' }}" role="alert">{{ $labelStok }}: tersisa {{ $stok }} tabung.</p>
+            @endif
 
-        <a href="{{ route('jatah.index') }}" class="kartu min-w-0 p-4 transition hover:shadow-md sm:p-5">
-            <p class="text-sm font-semibold text-tanah-700">Jatah masih berjalan</p>
-            <p class="mt-2 text-4xl sm:text-5xl font-extrabold leading-none tabular-nums">{{ $jatahBerjalan->count() }} <span class="text-sm font-bold text-tanah-700 sm:text-lg">pelanggan</span></p>
-            <p class="mt-2 text-sm text-tanah-700">Total sisa jatah <strong class="text-tanah-900">{{ $sisaJatah }}</strong> tabung</p>
-        </a>
-    </section>
-
-    @if ($kekuranganStok > 0)
-        <div class="mt-4 flex items-start gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-900" role="alert">
-            <x-ikon nama="awas" class="mt-0.5 h-6 w-6 shrink-0 text-amber-600" />
-            <p class="text-[15px]"><strong>Sisa jatah melebihi stok.</strong> Jatah yang belum diambil totalnya {{ $sisaJatah }} tabung, sedangkan stok {{ $stok }} tabung. Kurang {{ $kekuranganStok }} tabung — cek jadwal gas dari agen.</p>
-        </div>
-    @endif
-
-    <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-5">
-        {{-- Jatah berjalan --}}
-        <section class="lg:col-span-3" aria-labelledby="h-jatah">
-            <div class="mb-3 flex items-center justify-between">
-                <h2 id="h-jatah" class="text-lg font-bold">Jatah yang belum selesai</h2>
-                <a href="{{ route('jatah.index') }}" class="text-sm font-semibold text-gas-700 hover:underline">Lihat semua</a>
-            </div>
-            <div class="kartu divide-y divide-tanah-100">
-                @forelse ($jatahBerjalan->take(6) as $j)
-                    <div class="flex items-center gap-3 p-4">
-                        <div class="min-w-0 flex-1">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <a href="{{ route('jatah.show', $j) }}" class="font-bold hover:underline">{{ $j->nama_pemesan }}</a>
-                                <x-status-jatah :status="$j->status" />
-                            </div>
-                            <p class="mt-0.5 text-sm text-tanah-700">
-                                @if ($j->beda_orang)Yang mengambil: <strong class="text-tanah-900">{{ $j->nama_pengambil }}</strong> · @endif
-                                sisa <strong class="text-tanah-900">{{ $j->sisa_jatah }}</strong> dari {{ $j->jumlah_jatah }} tabung
-                            </p>
-                        </div>
-                        <a href="{{ route('transaksi.create', ['jatah' => $j->id]) }}" class="tombol-sekunder tombol-kecil shrink-0">Ambil</a>
-                    </div>
+            <div class="divide-y divide-tanah-100">
+                @forelse ($jatahBerjalan->take(($kekuranganStok > 0 || $statusStok !== 'aman') ? 2 : 3) as $j)
+                    <a href="{{ route('jatah.show', $j) }}" class="flex min-h-12 items-center justify-between gap-3 py-2">
+                        <span class="min-w-0 truncate font-semibold">{{ $j->nama_pemesan }}</span>
+                        <span class="shrink-0 text-sm text-tanah-700">Sisa {{ $j->sisa_jatah }} tabung</span>
+                    </a>
                 @empty
-                    <p class="p-6 text-center text-sm text-tanah-700">Tidak ada jatah yang menunggu diambil.</p>
+                    @if ($kekuranganStok === 0 && $statusStok === 'aman')
+                        <p class="py-2 text-sm text-tanah-700">Tidak ada jatah yang menunggu diambil.</p>
+                    @endif
                 @endforelse
             </div>
         </section>
+    @endif
 
-        <div class="space-y-6 lg:col-span-2">
-            {{-- Jadwal terdekat --}}
+    <section class="mt-6" x-data="{ infoBuka: false }" aria-label="Info lainnya">
+        <button type="button" class="flex min-h-12 w-full items-center justify-between gap-3 border-t border-tanah-200 py-3 text-left font-semibold"
+                @click="infoBuka = !infoBuka" :aria-expanded="infoBuka">
+            <span>Lihat info lainnya</span>
+            <span aria-hidden="true" x-text="infoBuka ? '−' : '+'"></span>
+        </button>
+
+        <div x-show="infoBuka" x-cloak class="space-y-6 pb-2">
             <section aria-labelledby="h-jadwal">
-                <div class="mb-3 flex items-center justify-between">
+                <div class="mb-2 flex items-center justify-between gap-3">
                     <h2 id="h-jadwal" class="text-lg font-bold">Jadwal gas terdekat</h2>
                     <a href="{{ route('stok.index') }}#jadwal" class="text-sm font-semibold text-gas-700 hover:underline">Kelola</a>
                 </div>
-                <div class="kartu divide-y divide-tanah-100">
+                <div class="divide-y divide-tanah-100">
                     @forelse ($jadwal as $j)
-                        <div class="flex items-start gap-3 p-4">
-                            <x-ikon nama="truk" class="mt-0.5 h-6 w-6 shrink-0 text-gas-600" />
-                            <div class="min-w-0 flex-1">
-                                <p class="font-bold">{{ tgl($j->tanggal_estimasi, 'l, d M') }}@if ($j->jam), {{ str_replace(':', '.', $j->jam) }} WIB @endif</p>
-                                <p class="text-sm text-tanah-700">@if ($j->perkiraan_jumlah)perkiraan {{ $j->perkiraan_jumlah }} tabung @endif @if ($j->sumber_info)· {{ $j->sumber_info }}@endif</p>
-                            </div>
+                        <div class="py-3">
+                            <p class="font-semibold">{{ tgl($j->tanggal_estimasi, 'l, d M') }}@if ($j->jam), {{ str_replace(':', '.', $j->jam) }} WIB @endif</p>
+                            <p class="text-sm text-tanah-700">@if ($j->perkiraan_jumlah)Perkiraan {{ $j->perkiraan_jumlah }} tabung @endif @if ($j->sumber_info)· {{ $j->sumber_info }}@endif</p>
                             <x-status-jadwal :status="$j->status" />
                         </div>
                     @empty
-                        <p class="p-6 text-center text-sm text-tanah-700">Belum ada info jadwal dari agen.</p>
+                        <p class="py-3 text-sm text-tanah-700">Belum ada info jadwal dari agen.</p>
                     @endforelse
                 </div>
-                <p class="mt-2 text-xs text-tanah-700">Jadwal hanya mencatat info dari agen dan bisa berubah.</p>
+                <p class="mt-1 text-xs text-tanah-700">Jadwal dari agen bisa berubah.</p>
             </section>
 
-            {{-- Transaksi terakhir --}}
             <section aria-labelledby="h-terakhir">
-                <div class="mb-3 flex items-center justify-between">
+                <div class="mb-2 flex items-center justify-between gap-3">
                     <h2 id="h-terakhir" class="text-lg font-bold">Transaksi terakhir</h2>
-                    <a href="{{ route('riwayat.index') }}" class="text-sm font-semibold text-gas-700 hover:underline">Riwayat</a>
+                    <a href="{{ route('riwayat.index') }}" class="text-sm font-semibold text-gas-700 hover:underline">Buka riwayat</a>
                 </div>
-                <div class="kartu divide-y divide-tanah-100">
+                <div class="divide-y divide-tanah-100">
                     @forelse ($transaksiTerakhir as $t)
-                        <a href="{{ route('riwayat.show', $t) }}" class="flex items-center justify-between gap-3 p-4 hover:bg-tanah-50">
-                            <div class="min-w-0">
-                                <p class="truncate font-semibold {{ $t->dibatalkan ? 'text-tanah-700 line-through' : '' }}">{{ $t->nama_pembeli }}</p>
-                                <p class="text-xs text-tanah-700">{{ $t->kode }} · {{ tgl($t->tanggal, 'd M') }}@if ($t->jatah) · jatah @endif</p>
-                            </div>
-                            <p class="shrink-0 text-sm font-bold tabular-nums">{{ $t->jumlah_tabung }} tabung</p>
+                        <a href="{{ route('riwayat.show', $t) }}" class="flex min-h-12 items-center justify-between gap-3 py-2">
+                            <span class="min-w-0 truncate font-semibold {{ $t->dibatalkan ? 'text-tanah-700 line-through' : '' }}">{{ $t->nama_pembeli }}</span>
+                            <span class="shrink-0 text-sm font-medium">{{ $t->jumlah_tabung }} tabung</span>
                         </a>
                     @empty
-                        <p class="p-6 text-center text-sm text-tanah-700">Belum ada transaksi.</p>
+                        <p class="py-3 text-sm text-tanah-700">Belum ada transaksi.</p>
                     @endforelse
                 </div>
             </section>
         </div>
-    </div>
+    </section>
 @endsection

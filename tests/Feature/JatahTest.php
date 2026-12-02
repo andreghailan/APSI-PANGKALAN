@@ -47,9 +47,8 @@ class JatahTest extends TestCase
         $this->buatJatah(['nama_pemesan' => 'Bu Rohana', 'nama_pengambil' => 'Dimas Pratama']);
         $this->buatJatah(['nama_pemesan' => 'Pak Tono', 'nama_pengambil' => 'Pak Tono', 'telepon_pemesan' => '0813-9988-1245', 'telepon_pengambil' => '0813-9988-1245']);
 
-        $this->get('/jatah')->assertOk()->assertSee('Bu Rohana')->assertSee('Pak Tono')->assertSee('Salin Ringkasan')
-            ->assertSee('M2.25 12 11.2 3.05', false)->assertSee('M12 4.5v15', false)
-            ->assertSee('M15.75 9V5.25', false)->assertSee('M2.25 6.75c0 8.28', false);
+        $this->get('/jatah')->assertOk()->assertSee('Bu Rohana')->assertSee('Pak Tono')
+            ->assertDontSee('Salin Ringkasan')->assertDontSee('Dimas Pratama', false);
         $this->get('/jatah?q=dimas')->assertOk()->assertSee('Bu Rohana')->assertDontSee('Pak Tono', false);   // cari lewat nama pengambil
         $this->get('/jatah?q=9988')->assertOk()->assertSee('Pak Tono')->assertDontSee('Bu Rohana', false);   // cari lewat nomor telepon
     }

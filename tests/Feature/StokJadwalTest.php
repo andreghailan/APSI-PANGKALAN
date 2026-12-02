@@ -18,7 +18,7 @@ class StokJadwalTest extends TestCase
     {
         $this->masukSebagaiPemilik(30);
 
-        $this->get('/stok')->assertOk()->assertSee('Stok & Jadwal Gas', false)->assertSee('Terima Gas')->assertSee('Sesuaikan Stok')->assertSee('Salin Info Jadwal');
+        $this->get('/stok')->assertOk()->assertSee('Stok & Jadwal Gas', false)->assertSee('Terima gas')->assertSee('Sesuaikan stok')->assertSee('Salin jadwal');
     }
 
     public function test_penerimaan_gas_menambah_stok_dan_tercatat(): void

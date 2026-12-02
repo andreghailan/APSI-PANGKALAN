@@ -70,7 +70,8 @@ class AksesTest extends TestCase
 
         $this->get('/beranda')->assertOk()
             ->assertSee('Stok tabung isi')->assertSee('37')
-            ->assertSee('Penjualan hari ini')->assertSee('Jatah masih berjalan')->assertSee('Jadwal gas terdekat');
+            ->assertSee('Penjualan hari ini')->assertSee('Catat Penjualan')
+            ->assertSee('Kelola Jatah')->assertSee('Lihat info lainnya')->assertSee('Jadwal gas terdekat');
     }
 
     public function test_ganti_kata_sandi(): void
