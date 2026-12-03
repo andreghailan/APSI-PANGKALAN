@@ -12,7 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 </head>
-<body class="min-h-screen bg-gas-900 bg-[radial-gradient(ellipse_at_top,_#16804e_0%,_#10432f_70%)]">
+<body class="admin-app min-h-screen bg-gas-900 bg-[radial-gradient(ellipse_at_top,_#16804e_0%,_#10432f_70%)]">
     <div class="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4 py-10">
         <div class="mb-6 text-center text-white">
             <span class="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-2xl bg-white/15 ring-1 ring-white/30"><x-ikon nama="logo" class="h-9 w-9" /></span>

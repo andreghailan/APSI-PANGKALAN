@@ -25,7 +25,9 @@ class PenjualanTest extends TestCase
         $this->masukSebagaiPemilik();
         $this->buatJatah();
 
-        $this->get('/transaksi/baru')->assertOk()->assertSee('Catat Transaksi')->assertSee('Bu Rohana')->assertSee('Periksa dan Simpan');
+        $this->get('/transaksi/baru')->assertOk()->assertSee('Catat Penjualan')->assertSee('Bu Rohana')
+            ->assertSee('Beli biasa')->assertSee('Ambil jatah')->assertSee('Periksa dan Simpan')
+            ->assertSee('Isi tambahan (kalau perlu)');
     }
 
     public function test_transaksi_tersimpan_dan_stok_berkurang_otomatis(): void
@@ -39,6 +41,7 @@ class PenjualanTest extends TestCase
         $this->assertSame(54000, $p->total_harga);
         $this->assertSame(47, $this->stok());
         $this->assertDatabaseHas('stok_mutasi', ['penjualan_id' => $p->id, 'jenis' => StokMutasi::PENJUALAN, 'jumlah' => -3, 'stok_sesudah' => 47]);
+        $this->get('/transaksi/baru')->assertSee('Tersimpan. Stok sekarang 47 tabung.');
     }
 
     public function test_transaksi_ditolak_bila_stok_kurang_dan_tidak_ada_data_tersimpan(): void
@@ -48,6 +51,7 @@ class PenjualanTest extends TestCase
         $this->from('/transaksi/baru')->post('/transaksi', $this->dataTransaksi(['jumlah_tabung' => 5]))
             ->assertRedirect('/transaksi/baru')->assertSessionHasErrors('jumlah_tabung');
 
+        $this->get('/transaksi/baru')->assertSee('Stok tinggal 2 tabung, jadi tidak bisa menjual 5.');
         $this->assertSame(0, Penjualan::count());
         $this->assertSame(2, $this->stok());
     }
@@ -124,7 +128,7 @@ class PenjualanTest extends TestCase
         $p = Penjualan::firstOrFail();
         $this->assertSame(46, $this->stok());
 
-        $this->get("/riwayat/{$p->id}/koreksi")->assertOk()->assertSee('Koreksi '.$p->kode);
+        $this->get("/riwayat/{$p->id}/koreksi")->assertOk()->assertSee('Perbaiki penjualan '.$p->kode);
         $this->put("/riwayat/{$p->id}", $this->dataTransaksi(['jatah_id' => $jatah->id, 'jumlah_tabung' => 3]))->assertRedirect("/riwayat/{$p->id}");
 
         $this->assertSame(3, $p->fresh()->jumlah_tabung);
@@ -163,7 +167,7 @@ class PenjualanTest extends TestCase
         $this->get('/riwayat?q=siti')->assertOk()->assertSee('Bu Siti Aminah')->assertDontSee('Pak Tono', false);
         $this->get('/riwayat?q='.$tono->kode)->assertOk()->assertSee('Pak Tono');
         $this->get('/riwayat?dari='.today()->subDays(2)->toDateString())->assertOk()->assertSee('Bu Siti Aminah')->assertDontSee('Pak Tono', false);
-        $this->get('/riwayat?q=tidak-ada-orang-ini')->assertOk()->assertSee('Tidak ada transaksi yang cocok');
+        $this->get('/riwayat?q=tidak-ada-orang-ini')->assertOk()->assertSee('Tidak ada penjualan yang cocok');
     }
 
     public function test_rekap_harian_dan_mingguan_hanya_menghitung_transaksi_aktif(): void
@@ -181,7 +185,7 @@ class PenjualanTest extends TestCase
 
         $this->assertSame(8, $rekap->harian(today()->subDays(2), today())->first()['tabung']);
         $this->assertSame(8, $rekap->mingguan(today()->subDays(13), today())->sum('tabung'));
-        $this->get('/riwayat')->assertOk()->assertSee('Rekap hari ini')->assertSee('Per minggu');
+        $this->get('/riwayat')->assertOk()->assertSee('Ringkasan hari ini')->assertSee('Per minggu');
     }
 
     public function test_rincian_transaksi_menampilkan_pengaruh_ke_stok(): void
@@ -190,6 +194,6 @@ class PenjualanTest extends TestCase
         $this->post('/transaksi', $this->dataTransaksi(['jumlah_tabung' => 2]));
         $p = Penjualan::firstOrFail();
 
-        $this->get("/riwayat/{$p->id}")->assertOk()->assertSee($p->kode)->assertSee('Pengaruh ke stok')->assertSee('Koreksi');
+        $this->get("/riwayat/{$p->id}")->assertOk()->assertSee($p->kode)->assertSee('Perubahan jumlah stok')->assertSee('Perbaiki');
     }
 }

@@ -8,15 +8,20 @@
         $galatSesuai = $errors->getBag('sesuai');
         $galatJadwal = $errors->getBag('jadwal');
         $bagianAwal = $galatSesuai->any() ? 'sesuai' : ($galatTerima->any() ? 'terima' : 'stok');
+        $pesanJumlahSesuai = $galatSesuai->first('stok_fisik');
+        if (preg_match('/Hasil hitung fisik sama dengan stok tercatat \((\d+) tabung\)/', $pesanJumlahSesuai ?? '', $cocok)) {
+            $pesanJumlahSesuai = 'Hasil hitung sama dengan catatan, yaitu '.$cocok[1].' tabung. Tidak perlu dibetulkan.';
+        }
     @endphp
 
     <h1 class="mb-5 text-2xl font-extrabold">Stok & Jadwal Gas</h1>
 
-    <div x-data="{ bagian: (window.location.hash === '#jadwal' || {{ $galatJadwal->any() ? 'true' : 'false' }}) ? 'jadwal' : '{{ $bagianAwal }}' }"
-         @load.window="if (window.location.hash === '#jadwal') bagian = 'jadwal'"
-         @hashchange.window="if (window.location.hash === '#jadwal') bagian = 'jadwal'">
+    <div x-data="{ bagian: ['#jadwal', '#terima', '#sesuai'].includes(window.location.hash) ? window.location.hash.slice(1) : '{{ $galatJadwal->any() ? 'jadwal' : $bagianAwal }}',
+                   bukaBagianHash() { if (['#jadwal', '#terima', '#sesuai'].includes(window.location.hash)) this.bagian = window.location.hash.slice(1); } }"
+         @load.window="bukaBagianHash()"
+         @hashchange.window="bukaBagianHash()">
         <div class="grid grid-cols-2 gap-2" role="tablist" aria-label="Bagian stok dan jadwal">
-            @foreach (['stok' => 'Stok sekarang', 'terima' => 'Terima gas', 'sesuai' => 'Sesuaikan stok', 'jadwal' => 'Jadwal gas'] as $k => $teks)
+            @foreach (['stok' => 'Stok sekarang', 'terima' => 'Terima gas', 'sesuai' => 'Betulkan jumlah stok', 'jadwal' => 'Jadwal gas'] as $k => $teks)
                 <button type="button" @if ($k === 'jadwal') id="jadwal" @endif role="tab" @click="bagian = '{{ $k }}'" :aria-selected="bagian === '{{ $k }}'"
                         :class="bagian === '{{ $k }}' ? 'bg-gas-700 text-white' : 'bg-tanah-100 text-tanah-800'"
                         class="min-h-12 rounded-xl px-3 py-2 text-sm font-bold">{{ $teks }}</button>
@@ -29,10 +34,10 @@
                 <p class="mt-3 text-7xl font-extrabold leading-none tabular-nums">{{ $stok }}</p>
                 <p class="mt-2 text-base">tabung</p>
             </div>
-            <p class="mt-2 text-sm text-tanah-700">Stok operasional tabung isi di pangkalan, bukan data resmi MAP Pertamina. Tabung kosong belum dicatat. Batas menipis {{ config('pangkalan.stok_minimum') }} tabung.</p>
+            <p class="mt-2 text-tanah-700">Ini jumlah tabung isi yang ada di pangkalan, bukan angka resmi Pertamina. Tabung kosong belum dihitung. Stok mulai menipis saat tersisa {{ config('pangkalan.stok_minimum') }} tabung.</p>
 
             <details class="mt-5 border-y border-tanah-200">
-                <summary class="flex min-h-12 cursor-pointer items-center justify-between gap-3 py-3 font-semibold">Riwayat perubahan stok</summary>
+                <summary class="flex min-h-12 cursor-pointer items-center justify-between gap-3 py-3 font-semibold">Perubahan jumlah stok</summary>
                 <div class="divide-y divide-tanah-100">
                     @forelse ($mutasi as $m)
                         <div class="py-3 text-sm">
@@ -43,10 +48,10 @@
                                 </div>
                                 <span class="shrink-0 font-bold tabular-nums {{ $m->jumlah < 0 ? 'text-red-700' : 'text-gas-700' }}">{{ $m->jumlah > 0 ? '+' : '' }}{{ $m->jumlah }} tabung</span>
                             </div>
-                            <p class="mt-1 text-xs text-tanah-700">Stok sesudah: {{ $m->stok_sesudah }} tabung</p>
+                            <p class="mt-1 text-tanah-700">Jumlah setelah dicatat: {{ $m->stok_sesudah }} tabung</p>
                         </div>
                     @empty
-                        <p class="py-4 text-sm text-tanah-700">Belum ada perubahan stok.</p>
+                        <p class="py-4 text-tanah-700">Belum ada perubahan jumlah stok.</p>
                     @endforelse
                 </div>
                 {{ $mutasi->fragment('mutasi')->links() }}
@@ -54,13 +59,14 @@
         </section>
 
         <section x-show="bagian === 'terima'" x-cloak class="mt-5" aria-label="Terima gas">
-            <h2 class="mb-2 text-lg font-bold">Catat gas yang datang</h2>
+            <h2 class="mb-2 text-xl font-bold">Catat gas yang datang</h2>
             <p class="mb-4 text-sm text-tanah-700">Stok bertambah otomatis setelah dicatat.</p>
             <form method="POST" action="{{ route('stok.terima') }}" class="space-y-4" novalidate>
                 @csrf
                 <div>
-                    <label for="jumlah" class="label">Jumlah (tabung)</label>
+                    <label for="jumlah" class="label">Jumlah tabung yang datang</label>
                     <input id="jumlah" name="jumlah" type="number" inputmode="numeric" min="1" value="{{ old('jumlah') }}" required class="input tabular-nums {{ $galatTerima->has('jumlah') ? 'input-salah' : '' }}">
+                    <p class="bantuan">Masukkan jumlah tabung isi yang baru diterima.</p>
                     @if ($galatTerima->has('jumlah'))<p class="galat">{{ $galatTerima->first('jumlah') }}</p>@endif
                 </div>
                 <div>
@@ -72,28 +78,28 @@
                     <label for="ket_terima" class="label">Keterangan (opsional)</label>
                     <input id="ket_terima" name="keterangan" maxlength="255" value="{{ old('keterangan') }}" class="input" placeholder="mis. kiriman agen">
                 </div>
-                <button class="tombol-utama min-h-12 w-full text-base">Catat Penerimaan</button>
+                <button class="tombol-utama min-h-12 w-full">Simpan gas datang</button>
             </form>
         </section>
 
-        <section x-show="bagian === 'sesuai'" x-cloak class="mt-5" aria-label="Sesuaikan stok">
-            <h2 class="mb-2 text-lg font-bold">Sesuaikan stok</h2>
-            <p class="mb-4 text-sm text-tanah-700">Hitung tabung isi di gudang, lalu isi hasilnya. Selisih dan alasannya akan dicatat.</p>
+        <section x-show="bagian === 'sesuai'" x-cloak class="mt-5" aria-label="Betulkan jumlah stok">
+            <h2 class="mb-2 text-xl font-bold">Betulkan jumlah stok</h2>
+            <p class="mb-4 text-tanah-700">Hitung tabung isi yang ada, lalu masukkan hasilnya. Perbedaan jumlah dan alasannya akan dicatat.</p>
             <form method="POST" action="{{ route('stok.sesuaikan') }}" class="space-y-4" novalidate
                   x-data="{ fisik: {{ (int) old('stok_fisik', $stok) }}, tercatat: {{ $stok }}, get selisih() { return (parseInt(this.fisik) || 0) - this.tercatat; } }">
                 @csrf
                 <div>
-                    <label for="stok_fisik" class="label">Hasil hitung fisik (tabung)</label>
+                    <label for="stok_fisik" class="label">Jumlah tabung setelah dihitung</label>
                     <input id="stok_fisik" name="stok_fisik" type="number" inputmode="numeric" min="0" x-model="fisik" required class="input tabular-nums {{ $galatSesuai->has('stok_fisik') ? 'input-salah' : '' }}">
-                    @if ($galatSesuai->has('stok_fisik'))<p class="galat">{{ $galatSesuai->first('stok_fisik') }}</p>@endif
-                    <p class="bantuan">Tercatat {{ $stok }} tabung · selisih <strong x-text="(selisih > 0 ? '+' : '') + selisih" :class="selisih === 0 ? '' : (selisih < 0 ? 'text-red-700' : 'text-gas-700')"></strong></p>
+                    @if ($pesanJumlahSesuai)<p class="galat">{{ $pesanJumlahSesuai }}</p>@endif
+                    <p class="bantuan">Di catatan sekarang {{ $stok }} tabung · perbedaan <strong x-text="(selisih > 0 ? '+' : '') + selisih" :class="selisih === 0 ? '' : (selisih < 0 ? 'text-red-700' : 'text-gas-700')"></strong></p>
                 </div>
                 <div>
-                    <label for="alasan_sesuai" class="label">Alasan penyesuaian</label>
-                    <input id="alasan_sesuai" name="alasan" maxlength="200" value="{{ old('alasan') }}" required class="input {{ $galatSesuai->has('alasan') ? 'input-salah' : '' }}" placeholder="mis. tabung bocor">
+                    <label for="alasan_sesuai" class="label">Mengapa jumlahnya berbeda?</label>
+                    <input id="alasan_sesuai" name="alasan" maxlength="200" value="{{ old('alasan') }}" required class="input {{ $galatSesuai->has('alasan') ? 'input-salah' : '' }}" placeholder="mis. tabung bocor atau salah hitung">
                     @if ($galatSesuai->has('alasan'))<p class="galat">{{ $galatSesuai->first('alasan') }}</p>@endif
                 </div>
-                <button class="tombol-utama min-h-12 w-full text-base" :disabled="selisih === 0">Simpan Penyesuaian</button>
+                <button class="tombol-utama min-h-12 w-full" :disabled="selisih === 0">Simpan jumlah stok</button>
             </form>
         </section>
 

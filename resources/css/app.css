@@ -9,17 +9,24 @@
 }
 
 @layer components {
+    .admin-app .text-xs,
+    .admin-app .text-sm,
+    .admin-app [class~="text-[15px]"] { font-size: 1rem; line-height: 1.5rem; }
     .kartu { @apply rounded-2xl border border-tanah-200 bg-white shadow-sm; }
-    .label { @apply mb-1.5 block text-sm font-semibold text-tanah-900; }
+    .admin-app .label { @apply mb-1.5 block text-lg font-semibold text-tanah-900; }
     .input {
         @apply block w-full rounded-xl border border-tanah-300 bg-white px-4 py-3 text-base text-tanah-900
                placeholder:text-tanah-300 focus:border-gas-500 focus:outline-none focus:ring-4 focus:ring-gas-100;
     }
     .input-salah { @apply border-red-400 focus:border-red-500 focus:ring-red-100; }
-    .bantuan { @apply mt-1.5 text-sm text-tanah-700; }
-    .galat { @apply mt-1.5 text-sm font-medium text-red-700; }
+    .admin-app .bantuan { @apply mt-1.5 text-base text-tanah-700; }
+    .admin-app .galat { @apply mt-1.5 text-base font-medium text-red-700; }
+    .admin-app .tombol,
+    .admin-app button {
+        @apply min-h-12 text-lg;
+    }
     .tombol {
-        @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-base font-semibold
+        @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-lg font-semibold
                transition focus:outline-none focus-visible:ring-4 disabled:cursor-not-allowed disabled:opacity-50;
     }
     .tombol-utama { @apply tombol bg-gas-600 text-white shadow-sm hover:bg-gas-700 focus-visible:ring-gas-200; }

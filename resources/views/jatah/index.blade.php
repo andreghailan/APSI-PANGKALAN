@@ -4,8 +4,8 @@
     <div class="mb-5">
         <div class="flex items-start justify-between gap-3">
             <div>
-                <h1 class="text-2xl font-extrabold">Jatah Pelanggan</h1>
-                <p class="mt-1 text-sm text-tanah-700">{{ $jumlahBerjalan }} belum selesai · sisa {{ $sisaBerjalan }} tabung</p>
+                <h1 class="text-2xl font-extrabold">Jatah Gas</h1>
+                <p class="mt-1 text-tanah-700">{{ $jumlahBerjalan }} jatah masih berjalan · masih {{ $sisaBerjalan }} tabung lagi</p>
             </div>
             <a href="{{ route('jatah.create') }}" class="tombol-utama min-h-12 shrink-0 px-4 text-base">Tambah Jatah</a>
         </div>
@@ -26,9 +26,9 @@
         </button>
         <div x-show="filterBuka" x-cloak class="space-y-4 py-4">
             <div>
-                <label for="status" class="label">Status jatah</label>
+                <label for="status" class="label">Tampilkan jatah</label>
                 <select id="status" name="status" class="input">
-                    @foreach (['berjalan' => 'Belum selesai', 'semua' => 'Semua status', 'belum_diambil' => 'Belum diambil', 'sebagian_diambil' => 'Sebagian diambil', 'sudah_diambil' => 'Sudah diambil', 'dibatalkan' => 'Dibatalkan'] as $v => $l)
+                    @foreach (['berjalan' => 'Belum selesai', 'semua' => 'Semua', 'belum_diambil' => 'Belum diambil', 'sebagian_diambil' => 'Baru diambil sebagian', 'sudah_diambil' => 'Sudah diambil', 'dibatalkan' => 'Dibatalkan'] as $v => $l)
                         <option value="{{ $v }}" @selected($filter['status'] === $v)>{{ $l }}</option>
                     @endforeach
                 </select>
@@ -49,7 +49,7 @@
             <a href="{{ route('jatah.show', $j) }}" class="flex min-h-16 items-center justify-between gap-3 py-3 {{ $j->status === 'dibatalkan' ? 'opacity-70' : '' }}">
                 <span class="min-w-0">
                     <span class="block truncate font-bold">{{ $j->nama_pemesan }}</span>
-                    <span class="block text-sm text-tanah-700">Sisa {{ $j->sisa_jatah }} dari {{ $j->jumlah_jatah }} tabung</span>
+                    <span class="block text-tanah-700">Masih {{ $j->sisa_jatah }} tabung lagi</span>
                 </span>
                 <x-status-jatah :status="$j->status" />
             </a>

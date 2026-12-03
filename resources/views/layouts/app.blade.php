@@ -16,13 +16,13 @@
 @php
     $menu = [
         ['rute' => 'beranda', 'pola' => 'beranda', 'label' => 'Beranda', 'ikon' => 'beranda'],
-        ['rute' => 'riwayat.index', 'pola' => 'riwayat.*', 'label' => 'Riwayat', 'ikon' => 'riwayat'],
-        ['rute' => 'transaksi.create', 'pola' => 'transaksi.*', 'label' => 'Catat Penjualan', 'labelPendek' => 'Transaksi', 'ikon' => 'tambah', 'utama' => true],
+        ['rute' => 'riwayat.index', 'pola' => 'riwayat.*', 'label' => 'Penjualan', 'labelPendek' => 'Riwayat', 'ikon' => 'riwayat'],
+        ['rute' => 'transaksi.create', 'pola' => 'transaksi.*', 'label' => 'Jual', 'labelPendek' => 'Jual', 'ikon' => 'tambah', 'utama' => true],
         ['rute' => 'jatah.index', 'pola' => 'jatah.*', 'label' => 'Jatah', 'ikon' => 'jatah'],
         ['rute' => 'stok.index', 'pola' => ['stok.*', 'jadwal.*'], 'label' => 'Stok & Jadwal', 'labelPendek' => 'Stok', 'ikon' => 'stok'],
     ];
 @endphp
-<body class="min-h-screen">
+<body class="admin-app min-h-screen">
     {{-- Sidebar desktop --}}
     <aside class="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-tanah-200 bg-white lg:flex">
         <a href="{{ route('beranda') }}" class="flex items-center gap-3 border-b border-tanah-100 px-5 py-5">
@@ -64,16 +64,38 @@
     <main class="px-4 pb-28 pt-5 lg:ml-64 lg:px-8 lg:pb-10 lg:pt-8">
         <div class="mx-auto max-w-5xl">
             @if (session('sukses'))
+                @php
+                    $pesanSukses = session('sukses');
+                    if (preg_match('/^.+ tersimpan:.* Stok sekarang (\d+) tabung\./', $pesanSukses, $cocok)) {
+                        $pesanSukses = 'Tersimpan. Stok sekarang '.$cocok[1].' tabung.';
+                    } elseif (preg_match('/^Penerimaan (\d+) tabung dicatat\. Stok sekarang (\d+) tabung\./', $pesanSukses, $cocok)) {
+                        $pesanSukses = 'Gas datang, '.$cocok[1].' tabung sudah dicatat. Stok sekarang '.$cocok[2].' tabung.';
+                    } elseif (preg_match('/^Stok disesuaikan menjadi (\d+) tabung/', $pesanSukses, $cocok)) {
+                        $pesanSukses = 'Jumlah stok sudah dibetulkan. Sekarang ada '.$cocok[1].' tabung.';
+                    } elseif (str_starts_with($pesanSukses, 'Transaksi berhasil dikoreksi.')) {
+                        $pesanSukses = 'Penjualan sudah diperbaiki. Jumlah stok dan jatah sudah diperbarui.';
+                    } elseif (str_starts_with($pesanSukses, 'Transaksi dibatalkan.')) {
+                        $pesanSukses = 'Penjualan dibatalkan. Tabung sudah kembali ke stok dan jumlah jatah diperbarui.';
+                    } elseif (str_starts_with($pesanSukses, 'Jatah berhasil diperbarui.')) {
+                        $pesanSukses = 'Jatah sudah diperbarui.';
+                    }
+                @endphp
                 <div x-data="{ t: true }" x-show="t" x-init="setTimeout(() => t = false, 9000)" x-transition class="mb-5 flex items-start gap-3 rounded-2xl border border-gas-200 bg-gas-50 p-4 text-gas-900" role="status">
                     <x-ikon nama="centang" class="mt-0.5 h-6 w-6 shrink-0 text-gas-600" />
-                    <p class="flex-1 text-[15px] font-medium">{{ session('sukses') }}</p>
+                    <p class="flex-1 text-lg font-bold">{{ $pesanSukses }}</p>
                     <button type="button" @click="t = false" class="-m-1 rounded p-1 text-gas-700" aria-label="Tutup"><x-ikon nama="tutup" class="h-4 w-4" /></button>
                 </div>
             @endif
             @if ($errors->has('aturan'))
+                @php
+                    $pesanAturan = $errors->first('aturan');
+                    if ($pesanAturan === 'Transaksi yang sudah dibatalkan tidak bisa dikoreksi.') {
+                        $pesanAturan = 'Penjualan yang sudah dibatalkan tidak bisa diperbaiki.';
+                    }
+                @endphp
                 <div class="mb-5 flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-900" role="alert">
                     <x-ikon nama="awas" class="mt-0.5 h-6 w-6 shrink-0 text-red-600" />
-                    <p class="text-[15px] font-medium">{{ $errors->first('aturan') }}</p>
+                    <p class="font-medium">{{ $pesanAturan }}</p>
                 </div>
             @endif
 
@@ -89,13 +111,13 @@
                 <li>
                     @if ($m['utama'] ?? false)
                         <a href="{{ route($m['rute']) }}" class="-mt-4 flex flex-col items-center gap-1 pb-2" @if($aktif) aria-current="page" @endif>
-                            <span class="grid h-14 w-14 place-items-center rounded-full bg-gas-600 text-white"><x-ikon nama="tambah" class="h-7 w-7" /></span>
-                            <span class="text-xs font-bold {{ $aktif ? 'text-gas-700' : 'text-tanah-700' }}">{{ $m['labelPendek'] ?? $m['label'] }}</span>
+                            <span class="grid h-14 w-14 place-items-center rounded-full bg-gas-600 text-white"><x-ikon nama="tambah" class="h-8 w-8" /></span>
+                            <span class="font-bold {{ $aktif ? 'text-gas-700' : 'text-tanah-700' }}">{{ $m['labelPendek'] ?? $m['label'] }}</span>
                         </a>
                     @else
                         <a href="{{ route($m['rute']) }}" class="flex flex-col items-center gap-1 py-2.5 {{ $aktif ? 'text-gas-700' : 'text-tanah-700' }}" @if($aktif) aria-current="page" @endif>
-                            <x-ikon :nama="$m['ikon']" class="h-7 w-7" />
-                            <span class="text-xs font-bold">{{ $m['labelPendek'] ?? $m['label'] }}</span>
+                            <x-ikon :nama="$m['ikon']" class="h-8 w-8" />
+                            <span class="font-bold">{{ $m['labelPendek'] ?? $m['label'] }}</span>
                         </a>
                     @endif
                 </li>

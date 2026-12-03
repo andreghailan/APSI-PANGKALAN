@@ -48,7 +48,7 @@ class JatahTest extends TestCase
         $this->buatJatah(['nama_pemesan' => 'Pak Tono', 'nama_pengambil' => 'Pak Tono', 'telepon_pemesan' => '0813-9988-1245', 'telepon_pengambil' => '0813-9988-1245']);
 
         $this->get('/jatah')->assertOk()->assertSee('Bu Rohana')->assertSee('Pak Tono')
-            ->assertDontSee('Salin Ringkasan')->assertDontSee('Dimas Pratama', false);
+            ->assertSee('Masih 6 tabung lagi')->assertDontSee('Salin Ringkasan')->assertDontSee('Dimas Pratama', false);
         $this->get('/jatah?q=dimas')->assertOk()->assertSee('Bu Rohana')->assertDontSee('Pak Tono', false);   // cari lewat nama pengambil
         $this->get('/jatah?q=9988')->assertOk()->assertSee('Pak Tono')->assertDontSee('Bu Rohana', false);   // cari lewat nomor telepon
     }
@@ -66,7 +66,8 @@ class JatahTest extends TestCase
         $this->assertStringContainsString('sekitar pukul 09.00 WIB', $teks);
         $this->assertStringContainsString('bisa berubah', $teks);
 
-        $this->get("/jatah/{$j->id}")->assertOk()->assertSee('Ringkasan untuk pelanggan')->assertSee('Buka WhatsApp')->assertSee('Yang berhak mengambil');
+        $this->get("/jatah/{$j->id}")->assertOk()->assertSee('Ringkasan untuk pelanggan')->assertSee('Buka WhatsApp')
+            ->assertSee('Yang berhak mengambil')->assertSee('Masih 6 tabung lagi')->assertSee('Keterangan: Belum diambil');
     }
 
     public function test_ubah_jumlah_jatah_menghitung_ulang_sisa_dan_tidak_boleh_di_bawah_yang_diambil(): void
@@ -111,6 +112,7 @@ class JatahTest extends TestCase
         $j = $this->buatJatah();
         $this->post('/transaksi', $this->dataTransaksi(['jatah_id' => $j->id, 'jumlah_tabung' => 1, 'konfirmasi_pengambil' => '1']));
 
+        $this->get("/jatah/{$j->id}")->assertSee('Baru diambil sebagian');
         $this->post("/jatah/{$j->id}/batal")->assertSessionHasErrors('aturan');
         $this->assertSame(Jatah::SEBAGIAN, $j->fresh()->status);
     }

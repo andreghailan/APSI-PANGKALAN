@@ -8,7 +8,7 @@
             <dl class="mt-3 divide-y divide-tanah-100 text-[15px]">
                 <div class="flex justify-between gap-4 py-3"><dt class="text-tanah-700">Nama</dt><dd class="font-semibold">{{ auth()->user()->name }}</dd></div>
                 <div class="flex justify-between gap-4 py-3"><dt class="text-tanah-700">Email</dt><dd class="font-semibold">{{ auth()->user()->email }}</dd></div>
-                <div class="flex justify-between gap-4 py-3"><dt class="text-tanah-700">Peran</dt><dd class="font-semibold">Pemilik / Pengelola</dd></div>
+                <div class="flex justify-between gap-4 py-3"><dt class="text-tanah-700">Jenis akun</dt><dd class="font-semibold">Pemilik / Pengelola</dd></div>
             </dl>
         </section>
         <section class="kartu p-5">

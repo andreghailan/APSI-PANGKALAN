@@ -18,7 +18,8 @@ class StokJadwalTest extends TestCase
     {
         $this->masukSebagaiPemilik(30);
 
-        $this->get('/stok')->assertOk()->assertSee('Stok & Jadwal Gas', false)->assertSee('Terima gas')->assertSee('Sesuaikan stok')->assertSee('Salin jadwal');
+        $this->get('/stok')->assertOk()->assertSee('Stok & Jadwal Gas', false)->assertSee('Terima gas')
+            ->assertSee('Betulkan jumlah stok')->assertSee('Salin jadwal');
     }
 
     public function test_penerimaan_gas_menambah_stok_dan_tercatat(): void
@@ -61,6 +62,7 @@ class StokJadwalTest extends TestCase
         $this->masukSebagaiPemilik(40);
 
         $this->post('/stok/penyesuaian', ['stok_fisik' => 40, 'alasan' => 'cek rutin'])->assertSessionHasErrorsIn('sesuai', 'stok_fisik');
+        $this->get('/stok')->assertSee('Hasil hitung sama dengan catatan, yaitu 40 tabung. Tidak perlu dibetulkan.');
         $this->assertSame(0, StokMutasi::where('jenis', StokMutasi::PENYESUAIAN)->count());
     }
 
@@ -84,7 +86,7 @@ class StokJadwalTest extends TestCase
         $this->assertSame('09:30', $j->jam);
         $this->get('/stok')->assertSee('09.30 WIB')->assertSee('List agen via WhatsApp');
 
-        $this->get("/jadwal/{$j->id}/ubah")->assertOk()->assertSee('Ubah Jadwal Gas');
+        $this->get("/jadwal/{$j->id}/ubah")->assertOk()->assertSee('Ubah jadwal kedatangan gas');
         $this->put("/jadwal/{$j->id}", ['tanggal_estimasi' => $besok, 'jam_estimasi' => '', 'perkiraan_jumlah' => 100, 'status' => 'tertunda', 'catatan' => 'Mobil agen belum berangkat']);
         $this->assertSame('tertunda', $j->fresh()->status);
         $this->assertNull($j->fresh()->jam_estimasi);

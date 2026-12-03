@@ -15,20 +15,20 @@
 
     @unless ($penjualan->dibatalkan)
         <div class="mb-5 grid grid-cols-2 gap-3">
-            <a href="{{ route('riwayat.edit', $penjualan) }}" class="tombol-sekunder min-h-12 text-base">Koreksi</a>
-            <button type="button" x-data class="tombol-sekunder min-h-12 border-red-200 text-base text-red-700 hover:bg-red-50" @click="$dispatch('buka-modal', 'batal')">Batalkan</button>
+            <a href="{{ route('riwayat.edit', $penjualan) }}" class="tombol-sekunder min-h-12">Perbaiki</a>
+            <button type="button" x-data class="tombol-sekunder min-h-12 border-red-200 text-red-700 hover:bg-red-50" @click="$dispatch('buka-modal', 'batal')">Batalkan</button>
         </div>
     @endunless
 
     @if ($penjualan->dibatalkan)
         <div class="mb-5 bg-red-50 p-4 text-red-900" role="status">
-            <p class="font-bold">Transaksi ini dibatalkan pada {{ tgl($penjualan->dibatalkan_pada, 'd M Y, H.i') }}.</p>
+            <p class="font-bold">Penjualan ini dibatalkan pada {{ tgl($penjualan->dibatalkan_pada, 'd M Y, H.i') }}.</p>
             @if ($penjualan->alasan_batal)<p class="mt-1 text-sm">Alasan: {{ $penjualan->alasan_batal }}</p>@endif
-            <p class="mt-1 text-sm">Tabung sudah dikembalikan ke stok dan tidak dihitung pada rekap.</p>
+            <p class="mt-1">Tabung sudah dikembalikan ke stok dan tidak dihitung pada ringkasan.</p>
         </div>
     @endif
 
-    <section class="kartu p-5" aria-label="Rincian transaksi">
+    <section class="kartu p-5" aria-label="Rincian penjualan">
         <p class="text-sm font-medium text-tanah-700">Nama pembeli</p>
         <p class="text-xl font-bold">{{ $penjualan->nama_pembeli }}</p>
         <p class="mt-4 text-sm font-medium text-tanah-700">Jumlah</p>
@@ -40,7 +40,7 @@
     </section>
 
     <details class="mt-5 border-y border-tanah-200">
-        <summary class="flex min-h-12 cursor-pointer items-center justify-between gap-3 py-3 font-semibold">Info tambahan</summary>
+        <summary class="flex min-h-12 cursor-pointer items-center justify-between gap-3 py-3 font-semibold">Info lain</summary>
         <dl class="space-y-3 pb-4 text-sm">
             <div><dt class="font-semibold">Keterangan</dt><dd class="text-tanah-700">{{ $penjualan->keterangan ?: '-' }}</dd></div>
             <div>
@@ -48,7 +48,7 @@
                 <dd class="text-tanah-700">
                     @if ($penjualan->jatah)
                         <a href="{{ route('jatah.show', $penjualan->jatah) }}" class="text-gas-700 hover:underline">{{ $penjualan->jatah->kode }} · {{ $penjualan->jatah->nama_pemesan }}</a>
-                        <span class="block">Sisa jatah sekarang {{ $penjualan->jatah->sisa_jatah }} tabung</span>
+                        <span class="block">Masih {{ $penjualan->jatah->sisa_jatah }} tabung lagi</span>
                     @else - @endif
                 </dd>
             </div>
@@ -56,7 +56,7 @@
     </details>
 
     <details class="mt-3 border-b border-tanah-200">
-        <summary class="flex min-h-12 cursor-pointer items-center justify-between gap-3 py-3 font-semibold">Pengaruh ke stok</summary>
+        <summary class="flex min-h-12 cursor-pointer items-center justify-between gap-3 py-3 font-semibold">Perubahan jumlah stok</summary>
         <div class="divide-y divide-tanah-100 pb-2">
             @forelse ($penjualan->mutasiStok->sortBy('id') as $m)
                 <div class="flex items-start justify-between gap-3 py-3 text-sm">
@@ -64,14 +64,14 @@
                     <div class="shrink-0 text-right"><p class="font-extrabold tabular-nums {{ $m->jumlah < 0 ? 'text-red-700' : 'text-gas-700' }}">{{ $m->jumlah > 0 ? '+' : '' }}{{ $m->jumlah }}</p><p class="text-xs text-tanah-700">stok {{ $m->stok_sesudah }}</p></div>
                 </div>
             @empty
-                <p class="py-3 text-sm text-tanah-700">Belum ada mutasi stok.</p>
+                <p class="py-3 text-tanah-700">Belum ada perubahan jumlah stok.</p>
             @endforelse
         </div>
     </details>
 
     @unless ($penjualan->dibatalkan)
-        <x-modal nama="batal" judul="Batalkan transaksi ini?">
-            <p class="text-[15px] text-tanah-700">{{ $penjualan->jumlah_tabung }} tabung akan kembali ke stok @if ($penjualan->jatah)dan sisa jatah {{ $penjualan->jatah->nama_pemesan }} bertambah lagi @endif. Transaksi tetap tersimpan sebagai riwayat.</p>
+        <x-modal nama="batal" judul="Batalkan penjualan ini?">
+            <p class="text-[15px] text-tanah-700">{{ $penjualan->jumlah_tabung }} tabung akan kembali ke stok @if ($penjualan->jatah)dan jumlah tabung yang masih bisa diambil oleh {{ $penjualan->jatah->nama_pemesan }} bertambah lagi @endif. Penjualan tetap tersimpan di daftar sebelumnya.</p>
             <form method="POST" action="{{ route('riwayat.batal', $penjualan) }}" class="mt-4 space-y-4">
                 @csrf
                 <div><label for="alasan" class="label">Alasan <span class="font-normal text-tanah-700">(opsional)</span></label>
