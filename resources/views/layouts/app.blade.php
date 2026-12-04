@@ -16,13 +16,13 @@
 @php
     $menu = [
         ['rute' => 'beranda', 'pola' => 'beranda', 'label' => 'Beranda', 'ikon' => 'beranda'],
-        ['rute' => 'riwayat.index', 'pola' => 'riwayat.*', 'label' => 'Penjualan', 'labelPendek' => 'Riwayat', 'ikon' => 'riwayat'],
-        ['rute' => 'transaksi.create', 'pola' => 'transaksi.*', 'label' => 'Jual', 'labelPendek' => 'Jual', 'ikon' => 'tambah', 'utama' => true],
+        ['rute' => 'transaksi.create', 'pola' => 'transaksi.*', 'label' => 'Catat Penjualan', 'labelPendek' => 'Jual', 'ikon' => 'tambah', 'utama' => true],
         ['rute' => 'jatah.index', 'pola' => 'jatah.*', 'label' => 'Jatah', 'ikon' => 'jatah'],
         ['rute' => 'stok.index', 'pola' => ['stok.*', 'jadwal.*'], 'label' => 'Stok & Jadwal', 'labelPendek' => 'Stok', 'ikon' => 'stok'],
+        ['rute' => 'riwayat.index', 'pola' => 'riwayat.*', 'label' => 'Riwayat', 'ikon' => 'riwayat'],
     ];
 @endphp
-<body class="admin-app min-h-screen">
+<body class="min-h-screen">
     {{-- Sidebar desktop --}}
     <aside class="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-tanah-200 bg-white lg:flex">
         <a href="{{ route('beranda') }}" class="flex items-center gap-3 border-b border-tanah-100 px-5 py-5">
@@ -61,8 +61,8 @@
         </div>
     </header>
 
-    <main class="px-4 pb-28 pt-5 lg:ml-64 lg:px-8 lg:pb-10 lg:pt-8">
-        <div class="mx-auto max-w-5xl">
+    <main class="px-5 pb-36 pt-6 lg:ml-64 lg:px-10 lg:pb-12 lg:pt-10">
+        <div class="mx-auto max-w-3xl">
             @if (session('sukses'))
                 @php
                     $pesanSukses = session('sukses');
@@ -80,9 +80,9 @@
                         $pesanSukses = 'Jatah sudah diperbarui.';
                     }
                 @endphp
-                <div x-data="{ t: true }" x-show="t" x-init="setTimeout(() => t = false, 9000)" x-transition class="mb-5 flex items-start gap-3 rounded-2xl border border-gas-200 bg-gas-50 p-4 text-gas-900" role="status">
+                <div x-data="{ t: true }" x-show="t" x-init="setTimeout(() => t = false, 9000)" x-transition class="mb-6 flex items-start gap-3 rounded-3xl border-2 border-gas-200 bg-gas-50 p-5 text-gas-900" role="status">
                     <x-ikon nama="centang" class="mt-0.5 h-6 w-6 shrink-0 text-gas-600" />
-                    <p class="flex-1 text-lg font-bold">{{ $pesanSukses }}</p>
+                    <p class="flex-1 text-lg font-semibold">{{ $pesanSukses }}</p>
                     <button type="button" @click="t = false" class="-m-1 rounded p-1 text-gas-700" aria-label="Tutup"><x-ikon nama="tutup" class="h-4 w-4" /></button>
                 </div>
             @endif
@@ -93,9 +93,9 @@
                         $pesanAturan = 'Penjualan yang sudah dibatalkan tidak bisa diperbaiki.';
                     }
                 @endphp
-                <div class="mb-5 flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-900" role="alert">
+                <div class="mb-6 flex items-start gap-3 rounded-3xl border-2 border-red-200 bg-red-50 p-5 text-red-900" role="alert">
                     <x-ikon nama="awas" class="mt-0.5 h-6 w-6 shrink-0 text-red-600" />
-                    <p class="font-medium">{{ $pesanAturan }}</p>
+                    <p class="text-lg font-semibold">{{ $pesanAturan }}</p>
                 </div>
             @endif
 
@@ -106,18 +106,18 @@
     {{-- Navigasi bawah mobile --}}
     <nav class="fixed inset-x-0 bottom-0 z-30 border-t border-tanah-200 bg-white pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Menu utama">
         <ul class="mx-auto grid max-w-3xl grid-cols-5 items-end px-2">
-            @foreach ($menu as $m)
+            @foreach ([$menu[0], $menu[2], $menu[1], $menu[3], $menu[4]] as $m)
                 @php $aktif = request()->routeIs($m['pola']); @endphp
                 <li>
                     @if ($m['utama'] ?? false)
-                        <a href="{{ route($m['rute']) }}" class="-mt-4 flex flex-col items-center gap-1 pb-2" @if($aktif) aria-current="page" @endif>
-                            <span class="grid h-14 w-14 place-items-center rounded-full bg-gas-600 text-white"><x-ikon nama="tambah" class="h-8 w-8" /></span>
-                            <span class="font-bold {{ $aktif ? 'text-gas-700' : 'text-tanah-700' }}">{{ $m['labelPendek'] ?? $m['label'] }}</span>
+                        <a href="{{ route($m['rute']) }}" class="-mt-6 flex flex-col items-center gap-1 pb-2" @if($aktif) aria-current="page" @endif>
+                            <span class="grid h-16 w-16 place-items-center rounded-full bg-gas-600 text-white shadow-lg ring-4 ring-white"><x-ikon nama="tambah" class="h-7 w-7" /></span>
+                            <span class="text-[13px] font-bold {{ $aktif ? 'text-gas-700' : 'text-tanah-700' }}">{{ $m['labelPendek'] ?? $m['label'] }}</span>
                         </a>
                     @else
-                        <a href="{{ route($m['rute']) }}" class="flex flex-col items-center gap-1 py-2.5 {{ $aktif ? 'text-gas-700' : 'text-tanah-700' }}" @if($aktif) aria-current="page" @endif>
-                            <x-ikon :nama="$m['ikon']" class="h-8 w-8" />
-                            <span class="font-bold">{{ $m['labelPendek'] ?? $m['label'] }}</span>
+                        <a href="{{ route($m['rute']) }}" class="flex flex-col items-center gap-1 py-3 {{ $aktif ? 'text-gas-700' : 'text-tanah-700' }}" @if($aktif) aria-current="page" @endif>
+                            <x-ikon :nama="$m['ikon']" class="h-7 w-7" />
+                            <span class="text-[13px] font-bold">{{ $m['labelPendek'] ?? $m['label'] }}</span>
                         </a>
                     @endif
                 </li>

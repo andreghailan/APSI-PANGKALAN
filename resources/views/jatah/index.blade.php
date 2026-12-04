@@ -1,64 +1,58 @@
 @extends('layouts.app')
 @section('judul', 'Kelola Jatah')
 @section('isi')
-    <div class="mb-5">
-        <div class="flex items-start justify-between gap-3">
-            <div>
-                <h1 class="text-2xl font-extrabold">Jatah Gas</h1>
-                <p class="mt-1 text-tanah-700">{{ $jumlahBerjalan }} jatah masih berjalan · masih {{ $sisaBerjalan }} tabung lagi</p>
-            </div>
-            <a href="{{ route('jatah.create') }}" class="tombol-utama min-h-12 shrink-0 px-4 text-base">Tambah Jatah</a>
-        </div>
+    @php
+        $urlStatus = fn ($v) => route('jatah.index', array_filter(['q' => $filter['q'], 'tanggal' => $filter['tanggal'], 'status' => $v === 'berjalan' ? null : $v]));
+        $adaFilter = $filter['q'] || $filter['tanggal'] || $filter['status'] !== 'berjalan';
+    @endphp
+
+    <div class="mb-6">
+        <h1 class="judul-halaman">Jatah Gas</h1>
+        <p class="sub-halaman">{{ $jumlahBerjalan }} jatah masih berjalan · masih {{ $sisaBerjalan }} tabung lagi</p>
     </div>
 
-    <form method="GET" action="{{ route('jatah.index') }}" x-data="{ filterBuka: {{ ($filter['tanggal'] || $filter['status'] !== 'berjalan') ? 'true' : 'false' }} }">
+    <a href="{{ route('jatah.create') }}" class="tombol-utama mb-6 flex w-full min-h-[60px] text-xl"><x-ikon nama="tambah" class="h-6 w-6" /> Tambah Jatah</a>
+
+    <form method="GET" action="{{ route('jatah.index') }}" class="kartu" x-data="{ tanggal: {{ $filter['tanggal'] ? 'true' : 'false' }} }" aria-label="Cari jatah">
+        <input type="hidden" name="status" value="{{ $filter['status'] }}">
+        <label for="q" class="label">Cari jatah</label>
         <div class="flex gap-2">
-            <div class="min-w-0 flex-1">
-                <label for="q" class="sr-only">Cari nama atau nomor telepon</label>
-                <input id="q" name="q" type="search" value="{{ $filter['q'] }}" placeholder="Cari nama atau nomor HP" class="input">
-            </div>
-            <button class="tombol-utama min-h-12 px-4">Cari</button>
+            <input id="q" name="q" type="search" value="{{ $filter['q'] }}" placeholder="Nama atau nomor HP" class="input">
+            <button class="tombol-utama shrink-0 px-5" aria-label="Cari"><x-ikon nama="cari" class="h-6 w-6" /></button>
         </div>
-        <button type="button" class="mt-2 flex min-h-12 w-full items-center justify-between border-b border-tanah-200 py-2 text-left text-sm font-semibold"
-                @click="filterBuka = !filterBuka" :aria-expanded="filterBuka">
-            <span>Filter status dan tanggal</span>
-            <span aria-hidden="true" x-text="filterBuka ? '−' : '+'"></span>
-        </button>
-        <div x-show="filterBuka" x-cloak class="space-y-4 py-4">
-            <div>
-                <label for="status" class="label">Tampilkan jatah</label>
-                <select id="status" name="status" class="input">
-                    @foreach (['berjalan' => 'Belum selesai', 'semua' => 'Semua', 'belum_diambil' => 'Belum diambil', 'sebagian_diambil' => 'Baru diambil sebagian', 'sudah_diambil' => 'Sudah diambil', 'dibatalkan' => 'Dibatalkan'] as $v => $l)
-                        <option value="{{ $v }}" @selected($filter['status'] === $v)>{{ $l }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div>
-                <label for="tanggal" class="label">Tanggal jatah</label>
-                <input id="tanggal" type="date" name="tanggal" value="{{ $filter['tanggal'] }}" class="input">
-            </div>
-            <button class="tombol-sekunder min-h-12 w-full">Terapkan filter</button>
+
+        <div class="-mx-1 mt-4 flex flex-wrap gap-2 px-1" aria-label="Status jatah">
+            @foreach (['berjalan' => 'Belum selesai', 'sudah_diambil' => 'Sudah diambil', 'dibatalkan' => 'Dibatalkan', 'semua' => 'Semua'] as $v => $l)
+                <a href="{{ $urlStatus($v) }}" class="chip {{ $filter['status'] === $v ? 'chip-aktif' : '' }}">{{ $l }}</a>
+            @endforeach
+            @if (in_array($filter['status'], ['belum_diambil', 'sebagian_diambil']))
+                <span class="chip chip-aktif">{{ \App\Models\Jatah::LABEL[$filter['status']] }}</span>
+            @endif
+            <button type="button" @click="tanggal = !tanggal" class="chip" :class="tanggal ? 'chip-aktif' : ''">Pilih tanggal</button>
         </div>
-        @if ($filter['q'] || $filter['tanggal'] || $filter['status'] !== 'berjalan')
-            <a href="{{ route('jatah.index') }}" class="mt-2 inline-block py-2 text-sm font-semibold text-gas-700 hover:underline">Hapus pencarian dan filter</a>
+        <div x-show="tanggal" x-cloak class="mt-4">
+            <label for="tanggal" class="label">Tanggal jatah</label>
+            <input id="tanggal" type="date" name="tanggal" value="{{ $filter['tanggal'] }}" class="input">
+            <button class="tombol-sekunder mt-3 w-full">Tampilkan</button>
+        </div>
+        @if ($adaFilter)
+            <a href="{{ route('jatah.index') }}" class="mt-3 block py-2 text-center text-base font-bold text-gas-700">Hapus pencarian dan filter</a>
         @endif
     </form>
 
-    <div class="mt-5 divide-y divide-tanah-100">
+    <div class="mt-6 space-y-3">
         @forelse ($daftar as $j)
-            <a href="{{ route('jatah.show', $j) }}" class="flex min-h-16 items-center justify-between gap-3 py-3 {{ $j->status === 'dibatalkan' ? 'opacity-70' : '' }}">
-                <span class="min-w-0">
-                    <span class="block truncate font-bold">{{ $j->nama_pemesan }}</span>
-                    <span class="block text-tanah-700">Masih {{ $j->sisa_jatah }} tabung lagi</span>
-                </span>
-                <x-status-jatah :status="$j->status" />
+            <a href="{{ route('jatah.show', $j) }}" class="kartu block p-4 hover:shadow-md sm:p-5 {{ $j->status === 'dibatalkan' ? 'opacity-70' : '' }}">
+                <p class="text-xl font-extrabold leading-snug">{{ $j->nama_pemesan }}</p>
+                <x-status-jatah :status="$j->status" class="mt-2" />
+                <x-progres-jatah :jatah="$j" class="mt-4" />
             </a>
         @empty
-            <div class="py-8 text-center">
-                <p class="font-semibold">Tidak ada jatah yang cocok.</p>
-                <p class="mt-1 text-sm text-tanah-700">Ubah pencarian atau tambahkan jatah baru.</p>
+            <div class="kartu py-10 text-center">
+                <p class="text-lg font-bold">Tidak ada jatah yang cocok.</p>
+                <p class="mt-1 text-base text-tanah-700">Ubah pencarian atau tambahkan jatah baru.</p>
             </div>
         @endforelse
     </div>
-    {{ $daftar->links() }}
+    <div class="mt-4">{{ $daftar->links() }}</div>
 @endsection
