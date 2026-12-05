@@ -24,7 +24,11 @@ class AksesTest extends TestCase
 
     public function test_halaman_masuk_dapat_dibuka_dan_berbahasa_indonesia(): void
     {
-        $this->get('/masuk')->assertOk()->assertSee('Selamat datang')->assertSee('Pangkalan Abdul Rahim');
+        $this->get('/masuk')->assertOk()
+            ->assertSee('Selamat datang')
+            ->assertSee('Pangkalan Abdul Rahim')
+            ->assertSee('href="' . route('publik') . '"', false)
+            ->assertSee('Kembali ke Beranda');
     }
 
     public function test_pemilik_dapat_masuk_dan_keluar(): void

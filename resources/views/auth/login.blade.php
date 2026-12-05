@@ -27,6 +27,8 @@
         <button type="submit" class="tombol-utama min-h-[60px] w-full text-xl">Masuk</button>
     </form>
 
+    <a href="{{ route('publik') }}" class="tombol-sekunder mt-3 w-full">Kembali ke Beranda</a>
+
     <!-- @if (app()->environment('local'))
         <div class="mt-6 rounded-xl bg-tanah-100 p-4 text-sm text-tanah-700">
             <p class="font-semibold text-tanah-900">Akun contoh (hanya tampil di lingkungan lokal)</p>
