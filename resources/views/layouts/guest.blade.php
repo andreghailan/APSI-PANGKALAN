@@ -10,19 +10,26 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/app.css') . '?v=' . filemtime(public_path('css/app.css')) }}">
 </head>
-<body class="admin-app min-h-screen bg-gas-900 bg-[radial-gradient(ellipse_at_top,_#16804e_0%,_#10432f_70%)]">
-    <div class="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4 py-10">
-        <div class="mb-6 text-center text-white">
-            <span class="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-2xl bg-white/15 ring-1 ring-white/30"><x-ikon nama="logo" class="h-9 w-9" /></span>
-            <p class="text-sm font-medium text-gas-100">Sistem Penjualan & Stok Gas LPG 3 Kg</p>
-            <h1 class="mt-1 text-2xl font-extrabold">{{ config('pangkalan.nama') }}</h1>
+<body class="min-h-screen bg-tanah-50">
+    {{-- Kepala hijau melengkung + hiasan --}}
+    <div class="relative overflow-hidden bg-gradient-to-br from-gas-600 via-gas-700 to-teal-800 pb-28 pt-12 text-white sm:pb-32 sm:pt-16">
+        <span class="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/10"></span>
+        <span class="pointer-events-none absolute -left-10 top-24 h-32 w-32 rounded-full bg-amber-300/20"></span>
+        <span class="pointer-events-none absolute bottom-6 right-10 h-20 w-20 rounded-full bg-sky-300/20"></span>
+        <div class="relative mx-auto max-w-md px-6 text-center">
+            <span class="mx-auto mb-5 grid h-20 w-20 place-items-center rounded-3xl bg-white shadow-lg ring-4 ring-white/30"><x-ikon nama="logo" class="h-12 w-12" /></span>
+            <p class="text-base font-semibold text-gas-100">Sistem Penjualan &amp; Stok Gas LPG 3 Kg</p>
+            <h1 class="mt-1 text-3xl font-extrabold leading-tight">{{ config('pangkalan.nama') }}</h1>
         </div>
-        <div class="rounded-3xl bg-white p-6 shadow-2xl sm:p-8">
+    </div>
+
+    <div class="relative mx-auto -mt-20 max-w-md px-5 pb-10">
+        <div class="rounded-[28px] border border-tanah-200 bg-white p-6 shadow-xl sm:p-8">
             @yield('isi')
         </div>
-        <p class="mt-6 text-center text-xs text-gas-200">Khusus pemilik/pengelola pangkalan.</p>
+        <p class="mt-6 text-center text-sm text-tanah-700">Khusus pemilik/pengelola pangkalan.</p>
     </div>
 </body>
 </html>

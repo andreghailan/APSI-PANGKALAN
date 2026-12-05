@@ -44,16 +44,16 @@
             <span class="grid h-12 w-12 place-items-center rounded-2xl bg-white/20"><x-ikon nama="tambah" class="h-7 w-7" /></span>
             <span><span class="block text-xl font-extrabold">Catat Penjualan</span><span class="block text-sm text-white/85">Jual gas ke pembeli</span></span>
         </a>
-        <a href="{{ route('jatah.index') }}" class="ubin">
-            <span class="ubin-ikon"><x-ikon nama="jatah" class="h-7 w-7" /></span>
+        <a href="{{ route('jatah.index') }}" class="ubin border-sky-200 bg-sky-50/70 hover:bg-sky-50">
+            <span class="ubin-ikon bg-sky-100 text-sky-700 ring-sky-200"><x-ikon nama="jatah" class="h-7 w-7" /></span>
             <span><span class="block text-xl font-extrabold">Cek jatah</span><span class="block text-sm text-tanah-700">@if ($jatahBerjalan->isNotEmpty()){{ $jatahBerjalan->count() }} jatah belum diambil @else Belum ada jatah @endif</span></span>
         </a>
-        <a href="{{ route('stok.index') }}" class="ubin">
-            <span class="ubin-ikon"><x-ikon nama="stok" class="h-7 w-7" /></span>
+        <a href="{{ route('stok.index') }}" class="ubin border-amber-200 bg-amber-50/70 hover:bg-amber-50">
+            <span class="ubin-ikon bg-amber-100 text-amber-700 ring-amber-200"><x-ikon nama="stok" class="h-7 w-7" /></span>
             <span><span class="block text-xl font-extrabold">Stok &amp; Jadwal</span><span class="block text-sm text-tanah-700">Terima gas, cek jadwal</span></span>
         </a>
-        <a href="{{ route('riwayat.index') }}" class="ubin">
-            <span class="ubin-ikon"><x-ikon nama="riwayat" class="h-7 w-7" /></span>
+        <a href="{{ route('riwayat.index') }}" class="ubin border-violet-200 bg-violet-50/70 hover:bg-violet-50">
+            <span class="ubin-ikon bg-violet-100 text-violet-700 ring-violet-200"><x-ikon nama="riwayat" class="h-7 w-7" /></span>
             <span><span class="block text-xl font-extrabold">Riwayat</span><span class="block text-sm text-tanah-700">Lihat & cari penjualan</span></span>
         </a>
     </nav>
@@ -62,9 +62,9 @@
     <a href="{{ route('riwayat.index', ['dari' => today()->toDateString(), 'sampai' => today()->toDateString()]) }}" class="kartu mt-6 block hover:shadow-md" aria-label="Penjualan hari ini">
         <h2 class="mb-4 text-lg font-extrabold">Penjualan hari ini</h2>
         <dl class="grid grid-cols-3 gap-3 text-center">
-            <div class="rounded-2xl bg-tanah-50 py-4"><dd class="text-3xl font-extrabold tabular-nums">{{ $hariIni['tabung'] }}</dd><dt class="text-sm text-tanah-700">tabung</dt></div>
-            <div class="rounded-2xl bg-tanah-50 py-4"><dd class="text-3xl font-extrabold tabular-nums">{{ $hariIni['transaksi'] }}</dd><dt class="text-sm text-tanah-700">penjualan</dt></div>
-            <div class="rounded-2xl bg-tanah-50 py-4"><dd class="text-lg font-extrabold leading-9">{{ rupiah($hariIni['omzet']) }}</dd><dt class="text-sm text-tanah-700">uang masuk</dt></div>
+            <div class="rounded-2xl bg-gas-50 py-4"><dd class="text-3xl font-extrabold tabular-nums text-gas-800">{{ $hariIni['tabung'] }}</dd><dt class="text-sm text-tanah-700">tabung</dt></div>
+            <div class="rounded-2xl bg-sky-50 py-4"><dd class="text-3xl font-extrabold tabular-nums text-sky-800">{{ $hariIni['transaksi'] }}</dd><dt class="text-sm text-tanah-700">penjualan</dt></div>
+            <div class="rounded-2xl bg-amber-50 py-4"><dd class="text-lg font-extrabold leading-9 text-amber-800">{{ rupiah($hariIni['omzet']) }}</dd><dt class="text-sm text-tanah-700">uang masuk</dt></div>
         </dl>
     </a>
 
