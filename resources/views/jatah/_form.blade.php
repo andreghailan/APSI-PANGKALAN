@@ -4,7 +4,7 @@
     $sama = old('nama_pemesan') !== null ? old('nama_pemesan') === old('nama_pengambil') : ($edit ? ! $jatah->beda_orang : false);
 @endphp
 <form method="POST" action="{{ $edit ? route('jatah.update', $jatah) : route('jatah.store') }}" novalidate
-      x-data="{ pemesan: @js($v('nama_pemesan')), telPemesan: @js($v('telepon_pemesan')), pengambil: @js($v('nama_pengambil')), telPengambil: @js($v('telepon_pengambil')), sama: {{ $sama ? 'true' : 'false' }},
+      x-data="{ pemesan: @js((string) $v('nama_pemesan')), telPemesan: @js((string) $v('telepon_pemesan')), pengambil: @js((string) $v('nama_pengambil')), telPengambil: @js((string) $v('telepon_pengambil')), sama: {{ $sama ? 'true' : 'false' }},
                 salin() { if (this.sama) { this.pengambil = this.pemesan; this.telPengambil = this.telPemesan; } } }">
     @csrf
     @if ($edit) @method('PUT') @endif

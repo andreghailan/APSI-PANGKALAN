@@ -37,6 +37,9 @@ class JatahTest extends TestCase
 
         $this->post('/jatah', ['nama_pemesan' => '', 'nama_pengambil' => '', 'jumlah_jatah' => 0, 'tanggal' => 'bukan-tanggal'])
             ->assertSessionHasErrors(['nama_pemesan', 'nama_pengambil', 'jumlah_jatah', 'tanggal']);
+        $this->get('/jatah/baru')->assertOk()
+            ->assertDontSee('pemesan: null', false)
+            ->assertDontSee('pengambil: null', false);
         $this->post('/jatah', ['nama_pemesan' => 'A', 'nama_pengambil' => 'B', 'telepon_pemesan' => 'abc', 'jumlah_jatah' => 1, 'tanggal' => today()->toDateString()])
             ->assertSessionHasErrors('telepon_pemesan');
     }

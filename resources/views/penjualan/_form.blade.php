@@ -22,7 +22,7 @@
 @endphp
 
 <form method="POST" action="{{ $edit ? route('riwayat.update', $penjualan) : route('transaksi.store') }}" novalidate
-      x-data="formTransaksi(@js($awal), @js($jatah), {{ (int) $stok }}, {{ $edit ? 'true' : 'false' }})" x-ref="form" @submit.prevent="periksa()">
+      x-data="formTransaksi(@js($awal), @js($jatah), {{ (int) $stok }}, {{ $edit ? 'true' : 'false' }}, {{ ($autoPilihJatah ?? false) ? 'true' : 'false' }})" x-ref="form" @submit.prevent="periksa()">
     @csrf
     @if ($edit) @method('PUT') @endif
 
@@ -176,11 +176,14 @@
 @push('scripts')
 <script>
 document.addEventListener('alpine:init', () => {
-    Alpine.data('formTransaksi', (awal, daftarJatah, stok, edit) => ({
+    Alpine.data('formTransaksi', (awal, daftarJatah, stok, edit, autoPilihJatah = false) => ({
         tanggal: awal.tanggal, nama: awal.nama, jumlah: awal.jumlah, harga: awal.harga, ket: awal.ket,
         jatahId: String(awal.jatahId || ''), mode: awal.jatahId ? 'jatah' : 'biasa', konfirmasi: awal.konfirmasi, hargaTampil: '',
         daftarJatah, stok, edit, namaManual: !!awal.nama, konfirmasiBuka: false,
-        init() { this.hargaTampil = this.fmt(this.harga); },
+        init() {
+            this.hargaTampil = this.fmt(this.harga);
+            if (autoPilihJatah && this.j) this.pilihJatah();
+        },
         get j() { return this.daftarJatah.find(x => String(x.id) === String(this.jatahId)) || null; },
         get total() { return (parseInt(this.jumlah) || 0) * (parseInt(this.harga) || 0); },
         get lebihStok() { return (parseInt(this.jumlah) || 0) > this.stok; },

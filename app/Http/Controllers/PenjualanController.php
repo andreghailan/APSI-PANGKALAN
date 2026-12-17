@@ -39,6 +39,7 @@ class PenjualanController extends Controller
             'stok' => $this->stok->tersedia(),
             'hargaDefault' => config('pangkalan.harga_default'),
             'jatahDipilih' => $request->integer('jatah') ?: null,
+            'autoPilihJatah' => $request->filled('jatah') && ! $request->session()->has('_old_input'),
             'terakhirHariIni' => Penjualan::with('jatah')->whereDate('tanggal', today())->latest('id')->limit(5)->get(),
         ]);
     }

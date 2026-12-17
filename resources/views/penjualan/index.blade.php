@@ -2,8 +2,8 @@
 @section('judul', 'Riwayat Penjualan')
 @section('isi')
     @php
-        $rekapHariIni = $harian->first(fn ($h) => $h['tanggal']->isToday());
-        $ringkasan = $rekapHariIni ?? $total;
+        $ringkasanHariIni = $rekapDari->isSameDay($rekapSampai) && $rekapDari->isToday();
+        $ringkasan = $total;
         $urlStatus = fn ($v) => route('riwayat.index', array_filter(['q' => $filter['q'], 'status' => $v === 'semua' ? null : $v, 'dari' => $filter['dari'], 'sampai' => $filter['sampai']]));
     @endphp
 
@@ -16,8 +16,8 @@
 
     {{-- Rekap --}}
     <section class="kartu" x-data="{ tab: 'ringkas' }" aria-labelledby="h-rekap">
-        <h2 id="h-rekap" class="mb-4 text-xl font-extrabold">{{ $rekapHariIni ? 'Ringkasan hari ini' : 'Ringkasan tanggal pilihan' }}</h2>
-        @if (! $rekapHariIni)<p class="-mt-2 mb-3 text-sm text-tanah-700">{{ tgl($rekapDari, 'd M Y') }} – {{ tgl($rekapSampai, 'd M Y') }}</p>@endif
+        <h2 id="h-rekap" class="mb-4 text-xl font-extrabold">{{ $ringkasanHariIni ? 'Ringkasan hari ini' : 'Ringkasan tanggal pilihan' }}</h2>
+        @if (! $ringkasanHariIni)<p class="-mt-2 mb-3 text-sm text-tanah-700">{{ tgl($rekapDari, 'd M Y') }} – {{ tgl($rekapSampai, 'd M Y') }}</p>@endif
         <dl class="grid grid-cols-3 gap-3 text-center">
             <div class="rounded-2xl bg-tanah-50 py-4"><dd class="text-3xl font-extrabold tabular-nums">{{ $ringkasan['tabung'] }}</dd><dt class="text-sm text-tanah-700">tabung</dt></div>
             <div class="rounded-2xl bg-tanah-50 py-4"><dd class="text-3xl font-extrabold tabular-nums">{{ $ringkasan['transaksi'] }}</dd><dt class="text-sm text-tanah-700">transaksi</dt></div>

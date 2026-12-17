@@ -15,7 +15,7 @@
         <div x-data="{ lihat: false }">
             <label for="password" class="label">Kata sandi</label>
             <div class="relative">
-                <input id="password" name="password" :type="lihat ? 'text' : 'password'" required autocomplete="current-password"
+                <input id="password" name="password" type="password" :type="lihat ? 'text' : 'password'" required autocomplete="current-password"
                        class="input pr-20 @error('password') input-salah @enderror">
                 <button type="button" @click="lihat = !lihat" class="absolute inset-y-0 right-2 my-auto h-11 rounded-xl px-3 text-base font-bold text-gas-700 hover:bg-gas-50" x-text="lihat ? 'Sembunyi' : 'Lihat'">Lihat</button>
             </div>

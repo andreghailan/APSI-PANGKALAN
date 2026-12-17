@@ -30,6 +30,17 @@ class PenjualanTest extends TestCase
             ->assertSee('Isi tambahan (kalau perlu)');
     }
 
+    public function test_formulir_pengambilan_dari_jatah_menginisialisasi_pilihan_otomatis(): void
+    {
+        $this->masukSebagaiPemilik();
+        $jatah = $this->buatJatah();
+
+        $this->get("/transaksi/baru?jatah={$jatah->id}")
+            ->assertOk()
+            ->assertSee(', 50, false, true)', false)
+            ->assertSee('if (autoPilihJatah && this.j) this.pilihJatah();', false);
+    }
+
     public function test_transaksi_tersimpan_dan_stok_berkurang_otomatis(): void
     {
         $this->masukSebagaiPemilik(50);
@@ -185,7 +196,31 @@ class PenjualanTest extends TestCase
 
         $this->assertSame(8, $rekap->harian(today()->subDays(2), today())->first()['tabung']);
         $this->assertSame(8, $rekap->mingguan(today()->subDays(13), today())->sum('tabung'));
-        $this->get('/riwayat')->assertOk()->assertSee('Ringkasan hari ini')->assertSee('Per minggu');
+        $this->get('/riwayat')->assertOk()->assertSee('Ringkasan tanggal pilihan')->assertSee('Per minggu');
+    }
+
+    public function test_ringkasan_rentang_tujuh_hari_yang_memuat_hari_ini_menghitung_semua_tanggal(): void
+    {
+        $this->masukSebagaiPemilik();
+        Penjualan::create([
+            'tanggal' => today()->subDays(6),
+            'nama_pembeli' => 'Bu Kemarin',
+            'jumlah_tabung' => 2,
+            'harga_satuan' => 18000,
+            'total_harga' => 36000,
+        ]);
+        Penjualan::create([
+            'tanggal' => today(),
+            'nama_pembeli' => 'Bu Hari Ini',
+            'jumlah_tabung' => 3,
+            'harga_satuan' => 18000,
+            'total_harga' => 54000,
+        ]);
+
+        $this->get('/riwayat?dari='.today()->subDays(6)->toDateString().'&sampai='.today()->toDateString())
+            ->assertOk()
+            ->assertSee('Ringkasan tanggal pilihan')
+            ->assertSee('tabular-nums">5</dd>', false);
     }
 
     public function test_rincian_transaksi_menampilkan_pengaruh_ke_stok(): void
