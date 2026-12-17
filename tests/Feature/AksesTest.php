@@ -27,6 +27,8 @@ class AksesTest extends TestCase
         $this->get('/masuk')->assertOk()
             ->assertSee('Selamat datang')
             ->assertSee('Pangkalan Abdul Rahim')
+            ->assertSee('<script defer src="' . asset('js/alpine.min.js') . '"></script>', false)
+            ->assertSee(':type="lihat ? \'text\' : \'password\'"', false)
             ->assertSee('href="' . route('publik') . '"', false)
             ->assertSee('Kembali ke Beranda');
     }
