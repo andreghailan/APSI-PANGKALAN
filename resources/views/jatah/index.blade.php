@@ -44,6 +44,7 @@
         @forelse ($daftar as $j)
             <a href="{{ route('jatah.show', $j) }}" class="kartu block p-4 hover:shadow-md sm:p-5 {{ $j->status === 'dibatalkan' ? 'opacity-70' : '' }}">
                 <p class="text-xl font-extrabold leading-snug">{{ $j->nama_pemesan }}</p>
+                <p class="mt-1 text-sm font-semibold text-tanah-700">{{ $j->kode }} · {{ tgl($j->tanggal, 'd M Y') }}</p>
                 <x-status-jatah :status="$j->status" class="mt-2" />
                 <x-progres-jatah :jatah="$j" class="mt-4" />
             </a>
