@@ -37,10 +37,6 @@ class JatahRequest extends FormRequest
                     }
 
                     $namaNormal = $this->normalisasiNama($value);
-                    $telepon = $this->input('telepon_pemesan');
-                    $teleponNormal = is_string($telepon) && trim($telepon) !== ''
-                        ? preg_replace('/\D+/', '', $telepon)
-                        : null;
 
                     $query = Jatah::berjalan();
                     $jatah = $this->route('jatah');
@@ -51,14 +47,6 @@ class JatahRequest extends FormRequest
                     foreach ($query->get(['id', 'nama_pemesan', 'telepon_pemesan']) as $lain) {
                         if ($this->normalisasiNama($lain->nama_pemesan) !== $namaNormal) {
                             continue;
-                        }
-
-                        $teleponLain = trim((string) $lain->telepon_pemesan);
-                        if ($teleponNormal !== null && $teleponLain !== '') {
-                            $teleponLainNormal = preg_replace('/\D+/', '', $teleponLain);
-                            if ($teleponLainNormal !== $teleponNormal) {
-                                continue;
-                            }
                         }
 
                         $fail(sprintf(

@@ -120,7 +120,7 @@ class JatahTest extends TestCase
         ])->assertRedirect();
     }
 
-    public function test_nama_sama_dengan_nomor_telepon_berbeda_boleh_digunakan(): void
+    public function test_nama_sama_dengan_nomor_telepon_berbeda_tetap_ditolak(): void
     {
         $this->masukSebagaiPemilik();
         $this->buatJatah(['nama_pemesan' => 'Siti Aminah', 'telepon_pemesan' => '0813-4410-7721']);
@@ -131,7 +131,11 @@ class JatahTest extends TestCase
             'nama_pengambil' => 'Siti Aminah',
             'jumlah_jatah' => 2,
             'tanggal' => today()->toDateString(),
-        ])->assertRedirect();
+        ])->assertSessionHasErrors([
+            'nama_pemesan' => 'Sudah ada jatah yang masih berjalan atas nama ini (kode JT-0001). Jika ini orang yang berbeda, tambahkan keterangan pada nama, misalnya: Pak Tono (Gang Mawar).',
+        ]);
+
+        $this->assertDatabaseCount('jatah', 1);
     }
 
     public function test_mengubah_jatah_sendiri_tanpa_mengganti_nama_boleh_dilakukan(): void
